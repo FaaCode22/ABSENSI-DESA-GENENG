@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { STATUS_ABSENSI } from "@/domain/CatatanAbsensi";
+
+type Pegawai = { id: string; nama: string; nipd: string; jabatan: string; kategori: string };
+type Catatan = { id: string; pegawaiId: string; tanggal: string; status: (typeof STATUS_ABSENSI)[number]; jamMasuk?: string; jamPulang?: string; keterangan: string };
+type ResponApi = { pegawai: Pegawai[]; absensi: Catatan[]; ringkasan: { jumlah: Record<string, number>; totalPegawai: number; belumAbsen: number } | null; error?: string };
+const statuses = ["Semua status", "Hadir", "Terlambat", "Dinas Luar", "Izin", "Sakit", "Alpha", "Belum Absen"];
+const teksStatus: Record<string, string> = { Hadir: "Hadir", Terlambat: "Terlambat", "Dinas Luar": "Dinas luar", Izin: "Izin", Sakit: "Sakit", Alpha: "Alpha", "Belum Absen": "Belum absen" };
+function tanggalLokal() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; }
+function hitungKeterlambatan(jamMasuk?: string) {
+  if (!jamMasuk) return "Terlambat";
+  const [jam, menit] = jamMasuk.split(":").map(Number);
+  const selisihMenit = Math.max(0, jam * 60 + menit - 480);
+  const jamTerlambat = Math.floor(selisihMenit / 60);
+  const menitTerlambat = selisihMenit % 60;
+  if (jamTerlambat && menitTerlambat) return `Terlambat ${jamTerlambat} jam ${menitTerlambat} menit`;
+  if (jamTerlambat) return `Terlambat ${jamTerlambat} jam`;
+  return `Terlambat ${menitTerlambat} menit`;
+}
+function TabelPegawai({ pegawai, absensi, pencarian, setPencarian, filterStatus, setFilterStatus, sedangMemuat, catatPulang, izinkanUbahStatus, perbarui }: { pegawai: Pegawai[]; absensi: Catatan[]; pencarian: string; setPencarian: (value: string) => void; filterStatus: string; setFilterStatus: (value: string) => void; sedangMemuat: boolean; catatPulang?: (record: Catatan) => void; izinkanUbahStatus?: boolean; perbarui?: (record: Catatan, status: string, keterangan: string) => Promise<void> }) {
+  const catatanMap = useMemo(() => new Map(absensi.map((record) => [record.pegawaiId, record])), [absensi]);
+  const [editId, setEditId] = useState("");
+  const [editStatus, setEditStatus] = useState("");
+  const [editKeterangan, setEditKeterangan] = useState("");
+  const [simpanEdit, setSimpanEdit] = useState(false);
+  const rows = useMemo(() => { const query = pencarian.trim().toLocaleLowerCase("id"); return pegawai.filter((person) => { const record = catatanMap.get(person.id); return (!query || `${person.nama} ${person.nipd} ${person.jabatan}`.toLocaleLowerCase("id").includes(query)) && (filterStatus === "Semua status" || (record?.status ?? "Belum Absen") === filterStatus); }); }, [catatanMap, filterStatus, pegawai, pencarian]);
+  return <><div className="table-toolbar"><label className="search-control"><span className="visually-hidden">Cari nama, NIPD, atau jabatan pegawai</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="Cari nama, NIPD, jabatan..." value={pencarian} onChange={(event) => setPencarian(event.target.value)} /></label><label className="status-filter"><span className="visually-hidden">Filter berdasarkan status</span><select value={filterStatus} onChange={(event) => setFilterStatus(event.target.value)}>{statuses.map((status) => <option key={status}>{status}</option>)}</select></label></div><div className="attendance-table-wrap">{sedangMemuat ? <div className="loading-state" role="status" aria-busy="true" aria-label="Memuat daftar kehadiran">{[1, 2, 3, 4].map((row) => <span key={row}/>)}</div> : <table className="attendance-table"><thead><tr><th scope="col">No.</th><th scope="col">Nama Pegawai</th><th scope="col">Jabatan</th><th scope="col">Status</th><th scope="col">Waktu Absensi</th><th scope="col">Keterangan</th></tr></thead><tbody>{rows.map((person, index) => { const record = catatanMap.get(person.id); const status = record?.status ?? "Belum Absen"; const tone = status === "Hadir" ? "hadir" : status === "Terlambat" ? "terlambat" : status === "Belum Absen" ? "belum" : status === "Alpha" ? "alpha" : "khusus"; const keterangan = status === "Terlambat" ? hitungKeterlambatan(record?.jamMasuk) : record?.keterangan || (record?.status === "Alpha" ? "Tidak hadir" : "—"); return <tr key={person.id}><td className="row-number">{String(index + 1).padStart(2, "0")}</td><td><div className="table-person">{izinkanUbahStatus && record ? <button type="button" className="table-person-select" aria-expanded={editId === record.id} onClick={() => { if (editId === record.id) { setEditId(""); return; } setEditId(record.id); setEditStatus(record.status); setEditKeterangan(record.keterangan); }}><span className="person-avatar">{person.nama.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><span><strong>{person.nama}</strong><small>NIPD {person.nipd}</small></span></button> : <span className="table-person-static"><span className="person-avatar">{person.nama.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><span><strong>{person.nama}</strong><small>NIPD {person.nipd}</small></span></span>}</div>{izinkanUbahStatus && record && editId === record.id && <div className="status-editor"><label>Status baru<select value={editStatus} onChange={(event) => setEditStatus(event.target.value)}>{STATUS_ABSENSI.map((item) => <option key={item}>{item}</option>)}</select></label>{["Izin", "Sakit", "Dinas Luar", "Alpha"].includes(editStatus) && <label>Keterangan<input value={editKeterangan} onChange={(event) => setEditKeterangan(event.target.value)} required placeholder="Isi alasan atau tujuan"/></label>}<div><button type="button" disabled={simpanEdit} onClick={async () => { if (!perbarui) return; setSimpanEdit(true); try { await perbarui(record, editStatus, editKeterangan); setEditId(""); } finally { setSimpanEdit(false); } }}>{simpanEdit ? "Menyimpan..." : "Simpan status"}</button><button type="button" className="status-edit-cancel" onClick={() => setEditId("")}>Batal</button></div></div>}</td><td className="job-title">{person.jabatan}<small>{person.kategori.startsWith("Kewilayahan") ? "Kewilayahan" : "Struktural"}</small></td><td><span className={`attendance-badge badge-${tone}`}><i/>{teksStatus[status]}</span></td><td className="table-time">{record?.jamMasuk ? <><strong>{record.jamMasuk}</strong><small>WIB</small>{catatPulang && !record.jamPulang && <button className="checkout-button" onClick={() => catatPulang(record)}>Catat pulang</button>}</> : <span className="time-empty">—</span>}</td><td className="table-note">{keterangan}</td></tr>; })}</tbody></table>}{!sedangMemuat && rows.length === 0 && <div className="empty-state" role="status"><strong>Belum ada hasil</strong><p>Tidak ada pegawai yang cocok dengan pencarian atau filter.</p></div>}</div><footer className="table-footer"><span>Menampilkan {rows.length} dari {pegawai.length} pegawai</span><span>Setiap pegawai tetap ditampilkan meski belum absen</span></footer></>;
+}
+
+export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) {
+  const [tanggal, setTanggal] = useState(tanggalLokal);
+  const [data, setData] = useState<ResponApi>({ pegawai: [], absensi: [], ringkasan: null });
+  const [pencarian, setPencarian] = useState("");
+  const [filterStatus, setFilterStatus] = useState("Semua status");
+  const [sedangMemuat, setSedangMemuat] = useState(true);
+  const [pesan, setPesan] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => { setSedangMemuat(true); void fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error("Data absensi tidak dapat dimuat."); setData(await response.json() as ResponApi); }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Terjadi kesalahan saat memuat data.")).finally(() => setSedangMemuat(false)); }, [tanggal]);
+
+  async function catatPulang(record: Catatan) {
+    const jamPulang = window.prompt(`Masukkan jam pulang untuk ${data.pegawai.find((person) => person.id === record.pegawaiId)?.nama ?? "pegawai"} (HH:mm):`);
+    if (!jamPulang) return;
+    setError(""); setPesan("");
+    try { const response = await fetch("/api/absensi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ aksi: "pulang", catatanId: record.id, pegawaiId: record.pegawaiId, tanggal, jamPulang }) }); const result = await response.json() as { error?: string }; if (!response.ok) throw new Error(result.error ?? "Jam pulang tidak dapat dicatat."); setPesan("Jam pulang berhasil dicatat."); const updated = await fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" }); setData(await updated.json() as ResponApi); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Jam pulang tidak dapat dicatat."); }
+  }
+
+  async function perbaruiStatus(record: Catatan, status: string, keteranganBaru: string) {
+    setError(""); setPesan("");
+    try {
+      const response = await fetch("/api/absensi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ aksi: "ubah-status", catatanId: record.id, pegawaiId: record.pegawaiId, tanggal, status, keterangan: keteranganBaru }) });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "Status kehadiran tidak dapat diperbarui.");
+      const updated = await fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" });
+      if (!updated.ok) throw new Error("Status tersimpan, tetapi daftar belum berhasil diperbarui.");
+      setData(await updated.json() as ResponApi); setPesan("Status kehadiran berhasil diperbarui.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Status kehadiran tidak dapat diperbarui."); throw cause; }
+  }
+
+  const jumlah = data.ringkasan?.jumlah;
+  const hadir = jumlah?.Hadir ?? 0;
+  const terlambat = jumlah?.Terlambat ?? 0;
+  const totalHadir = hadir + terlambat;
+  const total = data.ringkasan?.totalPegawai ?? data.pegawai.length;
+  const persentase = total ? Math.round(totalHadir / total * 100) : 0;
+  const judul = mode === "rekap" ? "Rekap Kehadiran" : "Daftar Pegawai";
+
+  return <div className="records-page"><section className="page-intro"><div><p className="section-kicker">ADMINISTRASI BALAI DESA / {mode === "rekap" ? "LAPORAN" : "DATA PEGAWAI"}</p><h2>{judul}</h2><p>{mode === "rekap" ? "Pantau pencatatan kehadiran berdasarkan tanggal dan status." : "Daftar perangkat desa dan status kehadiran harian."}</p></div><label className="date-filter"><span className="visually-hidden">Pilih tanggal kehadiran</span><span aria-hidden="true">▦</span><input type="date" value={tanggal} onChange={(event) => setTanggal(event.target.value)} /></label></section>
+     {(error || pesan) && <div className={`notice ${error ? "notice-error" : "notice-success"}`} role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>{error || pesan}</div>}
+    {mode === "rekap" && <section className="stat-grid report-stat-grid" aria-label="Ringkasan tanggal terpilih">{[{ label: "Total Pegawai", value: total, tone: "neutral" }, { label: "Sudah Absen", value: totalHadir, tone: "success" }, { label: "Belum Absen", value: data.ringkasan?.belumAbsen ?? 0, tone: "warning" }, { label: "Terlambat", value: terlambat, tone: "danger" }].map((item, index) => <article className={`stat-card stat-${item.tone}`} key={item.label}><span className="stat-icon stat-symbol">{["♙", "✓", "◷", "!"][index]}</span><div className="stat-copy"><span className="stat-label">{item.label}</span><strong className="stat-value">{sedangMemuat ? "—" : item.value}</strong><span className="stat-foot">{index === 1 ? `${persentase}% dari total pegawai` : "Tanggal terpilih"}</span></div><span className="stat-index">0{index + 1}</span></article>)}</section>}
+    <section className="surface attendance-card records-table-card"><div className="section-heading attendance-heading"><div className="section-heading-title"><span className="heading-icon">{mode === "rekap" ? "▥" : "♙"}</span><div><p className="section-kicker">{mode === "rekap" ? "RINGKASAN HARIAN" : "DATA PERANGKAT DESA"}</p><h3>{mode === "rekap" ? `Kehadiran · ${tanggal}` : "Seluruh Pegawai"}</h3></div></div><a className="export-link" href={`/api/rekap?tanggal=${encodeURIComponent(tanggal)}&format=csv`}>Ekspor CSV <span>↓</span></a></div>
+       <TabelPegawai pegawai={data.pegawai} absensi={data.absensi} pencarian={pencarian} setPencarian={setPencarian} filterStatus={filterStatus} setFilterStatus={setFilterStatus} sedangMemuat={sedangMemuat} catatPulang={catatPulang} izinkanUbahStatus={mode === "rekap"} perbarui={perbaruiStatus}/>
+    </section>
+    {mode === "rekap" && <section className="surface history-note"><strong>Ringkasan kehadiran tanggal terpilih</strong><p>Gunakan filter tanggal untuk melihat catatan harian. Tren 7 hari terakhir dan rekap bulanan tersedia pada Dashboard.</p></section>}
+  </div>;
+}
