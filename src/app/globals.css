@@ -178,3 +178,69 @@ body{font-size:16px}
 @media(min-width:600px) and (max-width:767px){.side-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.welcome-banner{min-height:140px}.summary-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.donut-area{border-right:1px solid #edf0f2;border-bottom:0;padding:0 10px 0 0}.main-column{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:375px){.dashboard-content{padding-right:9px;padding-left:9px}.mobile-brand-header{padding-right:10px;padding-left:10px}.mobile-brand-header>span strong{font-size:13px}.stat-card{gap:6px;padding:8px}.stat-icon{width:31px;height:31px}.stat-icon svg{width:18px;height:18px}.stat-value{font-size:20px}.stat-label{font-size:9px}.stat-foot{font-size:8px}.donut-area{gap:10px}.donut-chart{width:96px;height:96px}.donut-center{width:71px;height:71px}.donut-legend{width:56%}.donut-legend p,.donut-legend p strong{font-size:10px}.table-toolbar{grid-template-columns:minmax(0,1fr) 116px}.search-control input{font-size:11px}.mobile-card-meta{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.mobile-bottom-nav,.mobile-brand-header{scroll-behavior:auto}}
+
+/* High-readability text scale, with a stronger mobile adjustment. */
+body{font-size:17px}
+.sidebar-link,.topbar-title>span,.today-display,.profile-name{font-size:15px}
+.topbar-title h1{font-size:21px}
+.section-kicker,.eyebrow{font-size:11px}
+.section-heading h2,.side-column .section-heading h2{font-size:18px}
+.panel-description,.page-intro>div>p:last-child{font-size:15px}
+.stat-label{font-size:14px}.stat-value{font-size:33px}.stat-foot{font-size:13px}
+.attendance-table th{font-size:11px}.table-person strong,.job-title,.attendance-badge,.table-time strong,.table-note{font-size:13px}
+.table-person small,.job-title small,.table-time small{font-size:11px}
+.table-footer,.app-footer,.table-caption{font-size:11px}
+.search-control input,.status-filter select,.date-filter input{font-size:14px}
+.checkin-form>label,.checkin-form input,.checkin-form select,.checkin-tabs button,.checkin-submit{font-size:14px}
+.checkin-form small,.form-footnote{font-size:12px}
+.monthly-metrics>p,.monthly-metrics strong,.monthly-progress-heading{font-size:14px}
+.monthly-progress>small,.location-description>span,.location-status,.honesty-note{font-size:12px}
+@media(max-width:767px){
+  body{font-size:18px}
+  .mobile-brand-header>span strong{font-size:16px}
+  .mobile-brand-header>span small{font-size:12px}
+  .mobile-bottom-nav a{font-size:12px}
+  .page-intro h2{font-size:26px}
+  .page-intro>div>p:last-child{font-size:14px}
+  .section-kicker{font-size:10px}
+  .section-heading h2,.side-column .section-heading h2{font-size:17px}
+  .stat-card{min-height:86px;padding:10px;gap:9px}
+  .stat-label{font-size:12px}
+  .stat-value{font-size:25px}
+  .stat-foot{font-size:11px}
+  .table-person strong{font-size:14px}
+  .table-person small,.job-title small{font-size:11px}
+  .attendance-badge{font-size:12px}
+  .mobile-card-meta,.mobile-card-meta strong{font-size:12px}
+  .search-control input{font-size:14px}
+  .status-filter select{font-size:12px}
+  .date-filter input{font-size:15px}
+  .checkin-form>label{font-size:14px}
+  .checkin-form input,.checkin-form select{height:44px;font-size:15px}
+  .checkin-form small{font-size:12px}
+  .checkin-tabs button{min-height:42px;font-size:12px}
+  .checkin-submit{min-height:48px;font-size:14px}
+  .monthly-metrics>p,.monthly-metrics strong{font-size:14px}
+  .monthly-progress-heading{font-size:12px}
+  .monthly-progress>small,.location-description>span,.location-status,.honesty-note{font-size:12px}
+  .employee-detail-identity h2{font-size:19px}
+  .employee-detail-identity>p:not(.section-kicker){font-size:13px}
+  .employee-detail-attendance span{font-size:12px}
+  .employee-detail-attendance strong{font-size:14px}
+  .employee-detail-inline .employee-status-form>label{font-size:13px}
+  .employee-detail-inline .employee-status-form input,.employee-detail-inline .employee-status-form select{height:44px;font-size:14px}
+  .employee-detail-inline .pegawai-form-actions button{min-height:46px;font-size:13px}
+  .pegawai-management label{font-size:12px}
+  .pegawai-management select{height:42px;font-size:13px}
+  .pegawai-management>button{font-size:12px}
+}
+@media(max-width:390px){
+  .mobile-brand-header>span strong{font-size:15px}
+  .page-intro h2{font-size:24px}
+  .stat-label{font-size:11px}
+  .stat-value{font-size:23px}
+  .stat-foot{font-size:10px}
+  .attendance-badge{font-size:11px}
+  .mobile-card-meta,.mobile-card-meta strong{font-size:11px}
+  .mobile-bottom-nav a{font-size:11px}
+}
