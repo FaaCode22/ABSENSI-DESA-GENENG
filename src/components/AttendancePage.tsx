@@ -21,7 +21,7 @@ function hitungKeterlambatan(jamMasuk?: string) {
   if (jamTerlambat) return `Terlambat ${jamTerlambat} jam`;
   return `Terlambat ${menitTerlambat} menit`;
 }
-function TabelPegawai({ pegawai, absensi, pencarian, setPencarian, filterStatus, setFilterStatus, sedangMemuat, catatPulang, izinkanUbahStatus, perbarui, editPegawai }: { pegawai: Pegawai[]; absensi: Catatan[]; pencarian: string; setPencarian: (value: string) => void; filterStatus: string; setFilterStatus: (value: string) => void; sedangMemuat: boolean; catatPulang?: (record: Catatan) => void; izinkanUbahStatus?: boolean; perbarui?: (record: Catatan, status: string, keterangan: string) => Promise<void>; editPegawai?: (pegawai: Pegawai) => void }) {
+function TabelPegawai({ pegawai, absensi, pencarian, setPencarian, filterStatus, setFilterStatus, sedangMemuat, catatPulang, izinkanUbahStatus, perbarui, editPegawai, pilihUntukAbsen }: { pegawai: Pegawai[]; absensi: Catatan[]; pencarian: string; setPencarian: (value: string) => void; filterStatus: string; setFilterStatus: (value: string) => void; sedangMemuat: boolean; catatPulang?: (record: Catatan) => void; izinkanUbahStatus?: boolean; perbarui?: (record: Catatan, status: string, keterangan: string) => Promise<void>; editPegawai?: (pegawai: Pegawai) => void; pilihUntukAbsen?: (pegawai: Pegawai) => void }) {
   const catatanMap = useMemo(() => new Map(absensi.map((record) => [record.pegawaiId, record])), [absensi]);
   const [editId, setEditId] = useState("");
   const [editStatus, setEditStatus] = useState("");
@@ -47,6 +47,11 @@ export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) 
   const [menyimpanPegawai, setMenyimpanPegawai] = useState(false);
   const [menghapusPegawai, setMenghapusPegawai] = useState("");
   const [pegawaiAksiId, setPegawaiAksiId] = useState("");
+  const [pegawaiAbsenId, setPegawaiAbsenId] = useState("");
+  const [statusAbsenForm, setStatusAbsenForm] = useState("Hadir");
+  const [jamMasukForm, setJamMasukForm] = useState(() => new Date().toTimeString().slice(0, 5));
+  const [keteranganAbsenForm, setKeteranganAbsenForm] = useState("");
+  const [menyimpanAbsen, setMenyimpanAbsen] = useState(false);
 
   useEffect(() => { setSedangMemuat(true); void fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error("Data absensi tidak dapat dimuat."); setData(await response.json() as ResponApi); }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Terjadi kesalahan saat memuat data.")).finally(() => setSedangMemuat(false)); }, [tanggal]);
 
@@ -93,6 +98,30 @@ export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) 
     finally { setMenghapusPegawai(""); }
   }
 
+  async function simpanKehadiranPegawai(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const pegawai = data.pegawai.find((item) => item.id === pegawaiAbsenId);
+    if (!pegawai) return;
+    const catatan = data.absensi.find((item) => item.pegawaiId === pegawai.id);
+    setError(""); setPesan(""); setMenyimpanAbsen(true);
+    try {
+      const body = catatan
+        ? { aksi: "ubah-status", catatanId: catatan.id, pegawaiId: pegawai.id, tanggal, status: statusAbsenForm, keterangan: keteranganAbsenForm }
+        : statusAbsenForm === "Hadir" || statusAbsenForm === "Terlambat"
+          ? { pegawaiId: pegawai.id, tanggal, jamMasuk: jamMasukForm }
+          : { pegawaiId: pegawai.id, tanggal, status: statusAbsenForm, keterangan: keteranganAbsenForm };
+      const response = await fetch("/api/absensi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "Kehadiran tidak dapat disimpan.");
+      const updated = await fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" });
+      if (!updated.ok) throw new Error("Kehadiran tersimpan, tetapi daftar belum berhasil diperbarui.");
+      setData(await updated.json() as ResponApi);
+      setPesan(catatan ? `Status ${pegawai.nama} berhasil diperbarui.` : `Kehadiran ${pegawai.nama} berhasil dicatat.`);
+      setPegawaiAbsenId(""); setKeteranganAbsenForm("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Kehadiran tidak dapat disimpan."); }
+    finally { setMenyimpanAbsen(false); }
+  }
+
   async function catatPulang(record: Catatan) {
     const jamPulang = window.prompt(`Masukkan jam pulang untuk ${data.pegawai.find((person) => person.id === record.pegawaiId)?.nama ?? "pegawai"} (HH:mm):`);
     if (!jamPulang) return;
@@ -126,7 +155,9 @@ export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) 
     {mode === "rekap" && <section className="stat-grid report-stat-grid" aria-label="Ringkasan tanggal terpilih">{[{ label: "Total Pegawai", value: total, tone: "neutral" }, { label: "Sudah Absen", value: totalHadir, tone: "success" }, { label: "Belum Absen", value: data.ringkasan?.belumAbsen ?? 0, tone: "warning" }, { label: "Terlambat", value: terlambat, tone: "danger" }].map((item, index) => <article className={`stat-card stat-${item.tone}`} key={item.label}><span className="stat-icon stat-symbol">{["♙", "✓", "◷", "!"][index]}</span><div className="stat-copy"><span className="stat-label">{item.label}</span><strong className="stat-value">{sedangMemuat ? "—" : item.value}</strong><span className="stat-foot">{index === 1 ? `${persentase}% dari total pegawai` : "Tanggal terpilih"}</span></div><span className="stat-index">0{index + 1}</span></article>)}</section>}
     <section className="surface attendance-card records-table-card"><div className="section-heading attendance-heading"><div className="section-heading-title"><span className="heading-icon">{mode === "rekap" ? "▥" : "♙"}</span><div><p className="section-kicker">{mode === "rekap" ? "RINGKASAN HARIAN" : "DATA PERANGKAT DESA"}</p><h3>{mode === "rekap" ? `Kehadiran · ${tanggal}` : "Seluruh Pegawai"}</h3></div></div>{mode === "pegawai" ? <button className="add-pegawai-button" onClick={() => bukaFormPegawai()}>+ Tambah Pegawai</button> : <a className="export-link" href={`/api/rekap?tanggal=${encodeURIComponent(tanggal)}&format=csv`}>Ekspor CSV <span>↓</span></a>}</div>
         {mode === "pegawai" && <div className="pegawai-management"><label>Pilih pegawai<select value={pegawaiAksiId} onChange={(event) => setPegawaiAksiId(event.target.value)}><option value="">Pilih pegawai untuk dikelola</option>{data.pegawai.map((pegawai) => <option key={pegawai.id} value={pegawai.id}>{pegawai.nama} · {pegawai.jabatan}</option>)}</select></label><button type="button" disabled={!pegawaiAksiId} onClick={() => { const pegawai = data.pegawai.find((entry) => entry.id === pegawaiAksiId); if (pegawai) bukaFormPegawai(pegawai); }}>Ubah data</button><button type="button" className="delete-pegawai-button" disabled={!pegawaiAksiId || menghapusPegawai === pegawaiAksiId} onClick={() => { const pegawai = data.pegawai.find((entry) => entry.id === pegawaiAksiId); if (pegawai) void hapusPegawai(pegawai); }}>{menghapusPegawai === pegawaiAksiId ? "Memproses..." : "Hapus pegawai"}</button></div>}
-        <TabelPegawai pegawai={data.pegawai} absensi={data.absensi} pencarian={pencarian} setPencarian={setPencarian} filterStatus={filterStatus} setFilterStatus={setFilterStatus} sedangMemuat={sedangMemuat} catatPulang={catatPulang} izinkanUbahStatus={mode === "rekap"} perbarui={perbaruiStatus}/>
+         {mode === "pegawai" && <div className="pegawai-absen-picker"><p>Pilih nama pegawai untuk mencatat kehadiran atau mengubah status:</p><div>{data.pegawai.map((pegawai) => { const catatan = data.absensi.find((item) => item.pegawaiId === pegawai.id); return <button type="button" key={pegawai.id} className={pegawaiAbsenId === pegawai.id ? "pegawai-pick-active" : ""} onClick={() => { setPegawaiAbsenId(pegawai.id); setStatusAbsenForm(catatan?.status ?? "Hadir"); setKeteranganAbsenForm(catatan?.keterangan ?? ""); }}><span>{pegawai.nama}</span><small>{catatan ? teksStatus[catatan.status] : "Belum absen"}</small></button>; })}</div></div>}
+         <TabelPegawai pegawai={data.pegawai} absensi={data.absensi} pencarian={pencarian} setPencarian={setPencarian} filterStatus={filterStatus} setFilterStatus={setFilterStatus} sedangMemuat={sedangMemuat} catatPulang={catatPulang} izinkanUbahStatus={mode === "rekap"} perbarui={perbaruiStatus} editPegawai={mode === "pegawai" ? (pegawai) => bukaFormPegawai(pegawai) : undefined}/>
+        {mode === "pegawai" && pegawaiAbsenId && <section className="surface checkin-card pegawai-inline-checkin"><div className="section-heading"><div><p className="section-kicker">PENCATATAN KEHADIRAN · {tanggal}</p><h2>{data.pegawai.find((item) => item.id === pegawaiAbsenId)?.nama}</h2></div><button className="dialog-close" aria-label="Tutup form absensi" onClick={() => setPegawaiAbsenId("")}>×</button></div><form className="pegawai-form" onSubmit={simpanKehadiranPegawai}><label>Status kehadiran<select value={statusAbsenForm} onChange={(event) => setStatusAbsenForm(event.target.value)}>{STATUS_ABSENSI.map((status) => <option key={status}>{status}</option>)}</select></label>{["Hadir", "Terlambat"].includes(statusAbsenForm) && <label>Jam masuk<input type="time" required value={jamMasukForm} onChange={(event) => setJamMasukForm(event.target.value)}/></label>}{["Izin", "Sakit", "Dinas Luar", "Alpha"].includes(statusAbsenForm) && <label>Keterangan<input required value={keteranganAbsenForm} onChange={(event) => setKeteranganAbsenForm(event.target.value)} placeholder="Isi alasan atau tujuan"/></label>}<div className="pegawai-form-actions"><button type="button" className="status-edit-cancel" onClick={() => setPegawaiAbsenId("")}>Batal</button><button type="submit" disabled={menyimpanAbsen}>{menyimpanAbsen ? "Menyimpan..." : data.absensi.some((item) => item.pegawaiId === pegawaiAbsenId) ? "Ubah Status" : "Catat Kehadiran"}</button></div></form></section>}
     </section>
      {mode === "rekap" && <section className="surface history-note"><strong>Ringkasan kehadiran tanggal terpilih</strong><p>Gunakan filter tanggal untuk melihat catatan harian. Tren 7 hari terakhir dan rekap bulanan tersedia pada Dashboard.</p></section>}
      {formPegawaiTerbuka && <div className="pegawai-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormPegawaiTerbuka(false); }}><section className="pegawai-dialog" role="dialog" aria-modal="true" aria-labelledby="pegawai-dialog-title"><div className="section-heading"><div><p className="section-kicker">DATA PERANGKAT DESA</p><h2 id="pegawai-dialog-title">{pegawaiDiedit ? "Ubah Pegawai" : "Tambah Pegawai"}</h2></div><button className="dialog-close" aria-label="Tutup form" onClick={() => setFormPegawaiTerbuka(false)}>×</button></div><form className="pegawai-form" onSubmit={simpanPegawai}><label>Nama lengkap<input autoFocus required value={namaForm} onChange={(event) => setNamaForm(event.target.value)} placeholder="Nama pegawai"/></label><label>NIPD<input required inputMode="numeric" pattern="[0-9]{6,30}" value={nipdForm} onChange={(event) => setNipdForm(event.target.value)} placeholder="6–30 angka"/></label><label>Jabatan<select required value={jabatanForm} onChange={(event) => setJabatanForm(event.target.value as JabatanDesa)}>{JABATAN.map((jabatan) => <option key={jabatan}>{jabatan}</option>)}</select></label><div className="pegawai-form-actions"><button type="button" className="status-edit-cancel" onClick={() => setFormPegawaiTerbuka(false)}>Batal</button><button type="submit" disabled={menyimpanPegawai}>{menyimpanPegawai ? "Menyimpan..." : pegawaiDiedit ? "Simpan Perubahan" : "Tambah Pegawai"}</button></div></form></section></div>}
