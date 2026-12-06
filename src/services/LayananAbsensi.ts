@@ -12,6 +12,7 @@ export class LayananAbsensi {
   constructor(private readonly repository: RepositoryAbsensi) {}
 
   async ambilSemuaPegawai() { return this.repository.ambilSemuaPegawai(); }
+  async pastikanSeedPegawai() { return this.repository.pastikanSeedPegawai(); }
   async ambilRiwayatAbsensi(filter: FilterRiwayat = {}) { return this.repository.ambilRiwayatAbsensi(filter); }
   async tambahPegawai(data: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> { return this.repository.tambahPegawai(data); }
   async perbaruiPegawai(id: string, data: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> { return this.repository.perbaruiPegawai(id, data); }

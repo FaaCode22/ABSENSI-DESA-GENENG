@@ -175,5 +175,23 @@ export class RepositoryAbsensi {
     return catatan;
   }
 
+  async pastikanSeedPegawai(): Promise<void> {
+    const seed: BarisPegawai[] = [
+      { id: "pg-001", nama: "Siti Aminah", nipd: "3204011201800001", jabatan: "Sekretaris Desa" },
+      { id: "pg-002", nama: "Budi Santoso", nipd: "3204011502850002", jabatan: "Kaur Keuangan" },
+      { id: "pg-003", nama: "Rina Marlina", nipd: "3204014803900003", jabatan: "Kaur Perencanaan" },
+      { id: "pg-004", nama: "Agus Setiawan", nipd: "3204011001820004", jabatan: "Kasi Pemerintahan" },
+      { id: "pg-005", nama: "Dewi Lestari", nipd: "3204016104880005", jabatan: "Kasi Pelayanan" },
+      { id: "pg-006", nama: "Hendra Gunawan", nipd: "3204010501790006", jabatan: "Kepala Dusun (Kasun)" },
+      { id: "pg-007", nama: "Yusuf Maulana", nipd: "3204012202830007", jabatan: "Kepala Dusun (Kasun)" },
+      { id: "pg-008", nama: "Ratna Wulandari", nipd: "3204016804870008", jabatan: "Kepala Dusun (Kasun)" },
+    ];
+    const { count, error: countError } = await this.supabase.from("pegawai_desa").select("id", { count: "exact", head: true });
+    if (countError) throw pesanSupabase(countError);
+    if ((count ?? 0) > 0) return;
+    const { error } = await this.supabase.from("pegawai_desa").upsert(seed.map((pegawai) => ({ ...pegawai, aktif: true })), { onConflict: "id", ignoreDuplicates: true });
+    if (error) throw pesanSupabase(error);
+  }
+
   buatId(): string { return randomUUID(); }
 }

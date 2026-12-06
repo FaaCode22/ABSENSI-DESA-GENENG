@@ -5,9 +5,11 @@ import { LayananAbsensi } from "@/services/LayananAbsensi";
 
 export const runtime = "nodejs";
 const layanan = new LayananAbsensi(new RepositoryAbsensi());
+const repository = new RepositoryAbsensi();
 
 export async function GET(request: NextRequest) {
   try {
+    await layanan.pastikanSeedPegawai();
     const params = request.nextUrl.searchParams;
     const tanggal = params.get("tanggal");
     const status = params.get("status");
