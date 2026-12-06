@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { buatPegawai, type JabatanDesa, type PegawaiDesa } from "@/domain/PegawaiDesa";
 import { CatatanAbsensi, type DataCatatanAbsensi } from "@/domain/CatatanAbsensi";
 
-interface BarisPegawai { id: string; nama: string; nipd: string; jabatan: JabatanDesa }
+interface BarisPegawai { id: string; nama: string; nipd: string; jabatan: JabatanDesa; aktif?: boolean }
 interface BarisAbsensi { id: string; pegawai_id: string; tanggal: string; status: DataCatatanAbsensi["status"]; jam_masuk: string | null; jam_pulang: string | null; keterangan: string }
 export interface FilterRiwayat { tanggal?: string; dari?: string; sampai?: string; status?: string; pencarian?: string; pegawaiId?: string }
 
@@ -61,7 +61,8 @@ export class RepositoryAbsensi {
   async ambilSemuaPegawai(): Promise<PegawaiDesa[]> {
     const { data, error } = await this.supabase
       .from("pegawai_desa")
-      .select("id,nama,nipd,jabatan")
+      .select("id,nama,nipd,jabatan,aktif")
+      .eq("aktif", true)
       .order("nama");
     if (error) throw pesanSupabase(error);
     return (data as BarisPegawai[]).map((pegawai) => buatPegawai(pegawai));
@@ -83,8 +84,9 @@ export class RepositoryAbsensi {
   async perbaruiPegawai(id: string, input: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> {
     const { data, error: cariError } = await this.supabase
       .from("pegawai_desa")
-      .select("id,nama,nipd,jabatan")
+      .select("id,nama,nipd,jabatan,aktif")
       .eq("id", id)
+      .eq("aktif", true)
       .maybeSingle();
     if (cariError) throw pesanSupabase(cariError);
     if (!data) throw new Error("Pegawai tidak ditemukan.");
@@ -98,6 +100,23 @@ export class RepositoryAbsensi {
     if (error?.code === "23505") throw new Error("NIPD tersebut sudah digunakan pegawai lain.");
     if (error) throw pesanSupabase(error);
     return pegawai;
+  }
+
+  async hapusPegawai(id: string): Promise<{ dinonaktifkan: boolean }> {
+    const { count, error: cekError } = await this.supabase
+      .from("absensi_harian")
+      .select("id", { count: "exact", head: true })
+      .eq("pegawai_id", id);
+    if (cekError) throw pesanSupabase(cekError);
+    if ((count ?? 0) > 0) {
+      const { error } = await this.supabase.from("pegawai_desa").update({ aktif: false }).eq("id", id).eq("aktif", true);
+      if (error) throw pesanSupabase(error);
+      return { dinonaktifkan: true };
+    }
+    const { data, error } = await this.supabase.from("pegawai_desa").delete().eq("id", id).select("id").maybeSingle();
+    if (error) throw pesanSupabase(error);
+    if (!data) throw new Error("Pegawai tidak ditemukan atau sudah dinonaktifkan.");
+    return { dinonaktifkan: false };
   }
 
   async ambilAbsensiByTanggal(tanggal: string): Promise<CatatanAbsensi[]> {

@@ -45,6 +45,8 @@ export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) 
   const [nipdForm, setNipdForm] = useState("");
   const [jabatanForm, setJabatanForm] = useState<JabatanDesa>("Sekretaris Desa");
   const [menyimpanPegawai, setMenyimpanPegawai] = useState(false);
+  const [menghapusPegawai, setMenghapusPegawai] = useState("");
+  const [pegawaiAksiId, setPegawaiAksiId] = useState("");
 
   useEffect(() => { setSedangMemuat(true); void fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error("Data absensi tidak dapat dimuat."); setData(await response.json() as ResponApi); }).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Terjadi kesalahan saat memuat data.")).finally(() => setSedangMemuat(false)); }, [tanggal]);
 
@@ -73,6 +75,22 @@ export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) 
       setPesan(pegawaiDiedit ? "Data pegawai berhasil diperbarui." : "Pegawai berhasil ditambahkan.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Data pegawai tidak dapat disimpan."); }
     finally { setMenyimpanPegawai(false); }
+  }
+
+  async function hapusPegawai(pegawai: Pegawai) {
+    const setuju = window.confirm(`Hapus ${pegawai.nama} (${pegawai.jabatan})? Jika memiliki riwayat absensi, pegawai akan dinonaktifkan agar riwayat tetap tersimpan.`);
+    if (!setuju) return;
+    setError(""); setPesan(""); setMenghapusPegawai(pegawai.id);
+    try {
+      const response = await fetch(`/api/pegawai?id=${encodeURIComponent(pegawai.id)}`, { method: "DELETE" });
+      const result = await response.json() as { error?: string; dinonaktifkan?: boolean };
+      if (!response.ok) throw new Error(result.error ?? "Pegawai tidak dapat dihapus.");
+      const updated = await fetch(`/api/absensi?tanggal=${encodeURIComponent(tanggal)}`, { cache: "no-store" });
+      if (!updated.ok) throw new Error("Perubahan tersimpan, tetapi daftar belum berhasil diperbarui.");
+      setData(await updated.json() as ResponApi);
+      setPesan(result.dinonaktifkan ? "Pegawai dinonaktifkan. Riwayat absensinya tetap tersimpan." : "Pegawai berhasil dihapus.");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Pegawai tidak dapat dihapus."); }
+    finally { setMenghapusPegawai(""); }
   }
 
   async function catatPulang(record: Catatan) {
@@ -104,10 +122,11 @@ export default function AttendancePage({ mode }: { mode: "rekap" | "pegawai" }) 
   const judul = mode === "rekap" ? "Rekap Kehadiran" : "Daftar Pegawai";
 
   return <div className="records-page"><section className="page-intro"><div><p className="section-kicker">ADMINISTRASI BALAI DESA / {mode === "rekap" ? "LAPORAN" : "DATA PEGAWAI"}</p><h2>{judul}</h2><p>{mode === "rekap" ? "Pantau pencatatan kehadiran berdasarkan tanggal dan status." : "Daftar perangkat desa dan status kehadiran harian."}</p></div><label className="date-filter"><span className="visually-hidden">Pilih tanggal kehadiran</span><span aria-hidden="true">▦</span><input type="date" value={tanggal} onChange={(event) => setTanggal(event.target.value)} /></label></section>
-     {(error || pesan) && <div className={`notice ${error ? "notice-error" : "notice-success"}`} role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>{error || pesan}</div>}
+      {(error || pesan) && <div className={`notice ${error ? "notice-error" : "notice-success"}`} role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"}>{error || pesan}</div>}
     {mode === "rekap" && <section className="stat-grid report-stat-grid" aria-label="Ringkasan tanggal terpilih">{[{ label: "Total Pegawai", value: total, tone: "neutral" }, { label: "Sudah Absen", value: totalHadir, tone: "success" }, { label: "Belum Absen", value: data.ringkasan?.belumAbsen ?? 0, tone: "warning" }, { label: "Terlambat", value: terlambat, tone: "danger" }].map((item, index) => <article className={`stat-card stat-${item.tone}`} key={item.label}><span className="stat-icon stat-symbol">{["♙", "✓", "◷", "!"][index]}</span><div className="stat-copy"><span className="stat-label">{item.label}</span><strong className="stat-value">{sedangMemuat ? "—" : item.value}</strong><span className="stat-foot">{index === 1 ? `${persentase}% dari total pegawai` : "Tanggal terpilih"}</span></div><span className="stat-index">0{index + 1}</span></article>)}</section>}
     <section className="surface attendance-card records-table-card"><div className="section-heading attendance-heading"><div className="section-heading-title"><span className="heading-icon">{mode === "rekap" ? "▥" : "♙"}</span><div><p className="section-kicker">{mode === "rekap" ? "RINGKASAN HARIAN" : "DATA PERANGKAT DESA"}</p><h3>{mode === "rekap" ? `Kehadiran · ${tanggal}` : "Seluruh Pegawai"}</h3></div></div>{mode === "pegawai" ? <button className="add-pegawai-button" onClick={() => bukaFormPegawai()}>+ Tambah Pegawai</button> : <a className="export-link" href={`/api/rekap?tanggal=${encodeURIComponent(tanggal)}&format=csv`}>Ekspor CSV <span>↓</span></a>}</div>
-       <TabelPegawai pegawai={data.pegawai} absensi={data.absensi} pencarian={pencarian} setPencarian={setPencarian} filterStatus={filterStatus} setFilterStatus={setFilterStatus} sedangMemuat={sedangMemuat} catatPulang={catatPulang} izinkanUbahStatus={mode === "rekap"} perbarui={perbaruiStatus} editPegawai={mode === "pegawai" ? bukaFormPegawai : undefined}/>
+        {mode === "pegawai" && <div className="pegawai-management"><label>Pilih pegawai<select value={pegawaiAksiId} onChange={(event) => setPegawaiAksiId(event.target.value)}><option value="">Pilih pegawai untuk dikelola</option>{data.pegawai.map((pegawai) => <option key={pegawai.id} value={pegawai.id}>{pegawai.nama} · {pegawai.jabatan}</option>)}</select></label><button type="button" disabled={!pegawaiAksiId} onClick={() => { const pegawai = data.pegawai.find((entry) => entry.id === pegawaiAksiId); if (pegawai) bukaFormPegawai(pegawai); }}>Ubah data</button><button type="button" className="delete-pegawai-button" disabled={!pegawaiAksiId || menghapusPegawai === pegawaiAksiId} onClick={() => { const pegawai = data.pegawai.find((entry) => entry.id === pegawaiAksiId); if (pegawai) void hapusPegawai(pegawai); }}>{menghapusPegawai === pegawaiAksiId ? "Memproses..." : "Hapus pegawai"}</button></div>}
+        <TabelPegawai pegawai={data.pegawai} absensi={data.absensi} pencarian={pencarian} setPencarian={setPencarian} filterStatus={filterStatus} setFilterStatus={setFilterStatus} sedangMemuat={sedangMemuat} catatPulang={catatPulang} izinkanUbahStatus={mode === "rekap"} perbarui={perbaruiStatus}/>
     </section>
      {mode === "rekap" && <section className="surface history-note"><strong>Ringkasan kehadiran tanggal terpilih</strong><p>Gunakan filter tanggal untuk melihat catatan harian. Tren 7 hari terakhir dan rekap bulanan tersedia pada Dashboard.</p></section>}
      {formPegawaiTerbuka && <div className="pegawai-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFormPegawaiTerbuka(false); }}><section className="pegawai-dialog" role="dialog" aria-modal="true" aria-labelledby="pegawai-dialog-title"><div className="section-heading"><div><p className="section-kicker">DATA PERANGKAT DESA</p><h2 id="pegawai-dialog-title">{pegawaiDiedit ? "Ubah Pegawai" : "Tambah Pegawai"}</h2></div><button className="dialog-close" aria-label="Tutup form" onClick={() => setFormPegawaiTerbuka(false)}>×</button></div><form className="pegawai-form" onSubmit={simpanPegawai}><label>Nama lengkap<input autoFocus required value={namaForm} onChange={(event) => setNamaForm(event.target.value)} placeholder="Nama pegawai"/></label><label>NIPD<input required inputMode="numeric" pattern="[0-9]{6,30}" value={nipdForm} onChange={(event) => setNipdForm(event.target.value)} placeholder="6–30 angka"/></label><label>Jabatan<select required value={jabatanForm} onChange={(event) => setJabatanForm(event.target.value as JabatanDesa)}>{JABATAN.map((jabatan) => <option key={jabatan}>{jabatan}</option>)}</select></label><div className="pegawai-form-actions"><button type="button" className="status-edit-cancel" onClick={() => setFormPegawaiTerbuka(false)}>Batal</button><button type="submit" disabled={menyimpanPegawai}>{menyimpanPegawai ? "Menyimpan..." : pegawaiDiedit ? "Simpan Perubahan" : "Tambah Pegawai"}</button></div></form></section></div>}

@@ -15,8 +15,11 @@ create table if not exists public.pegawai_desa (
     'Kasi Pelayanan',
     'Kepala Dusun (Kasun)'
   )),
+  aktif boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.pegawai_desa add column if not exists aktif boolean not null default true;
 
 -- Upgrade instalasi lama tanpa menghapus pegawai atau riwayat absensi.
 alter table public.pegawai_desa drop constraint if exists pegawai_desa_jabatan_check;

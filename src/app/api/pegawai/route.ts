@@ -31,3 +31,14 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Data pegawai tidak dapat diperbarui." }, { status: 400 });
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const id = request.nextUrl.searchParams.get("id");
+    if (!id) throw new Error("ID pegawai wajib disertakan.");
+    const hasil = await layanan.hapusPegawai(id);
+    return NextResponse.json({ ok: true, ...hasil });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Pegawai tidak dapat dihapus." }, { status: 400 });
+  }
+}

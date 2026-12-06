@@ -15,6 +15,7 @@ export class LayananAbsensi {
   async ambilRiwayatAbsensi(filter: FilterRiwayat = {}) { return this.repository.ambilRiwayatAbsensi(filter); }
   async tambahPegawai(data: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> { return this.repository.tambahPegawai(data); }
   async perbaruiPegawai(id: string, data: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> { return this.repository.perbaruiPegawai(id, data); }
+  async hapusPegawai(id: string) { return this.repository.hapusPegawai(id); }
 
   async tandaiAlphaOtomatis(tanggal: string, sekarang = new Date()): Promise<number> {
     let bukaAntrean!: () => void;
