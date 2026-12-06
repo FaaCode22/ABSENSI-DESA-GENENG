@@ -14,6 +14,7 @@ export interface DataCatatanAbsensi {
 const VALID_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
+// Entity domain dengan state privat; perubahan dilakukan melalui method bisnis.
 export class CatatanAbsensi {
   private readonly _id: string;
   private readonly _pegawaiId: string;
@@ -47,6 +48,7 @@ export class CatatanAbsensi {
   get jamPulang(): string | undefined { return this._jamPulang; }
   get keterangan(): string { return this._keterangan; }
 
+  // Enkapsulasi aturan pulang agar validasi selalu dijalankan oleh entity.
   catatKepulangan(jamPulang: string): void {
     if (!VALID_TIME.test(jamPulang)) throw new Error("Jam pulang harus menggunakan format HH:mm yang valid.");
     if (!this._jamMasuk) throw new Error("Jam masuk belum tercatat. Kepulangan tidak dapat dicatat.");
@@ -55,6 +57,7 @@ export class CatatanAbsensi {
     this._jamPulang = jamPulang;
   }
 
+  // Perubahan status tervalidasi di dalam objek, bukan mengubah properti langsung.
   ubahStatus(status: StatusAbsensi, keterangan: string): void {
     if (!STATUS_ABSENSI.includes(status)) throw new Error("Status absensi tidak valid.");
     if (["Izin", "Sakit", "Dinas Luar", "Alpha"].includes(status) && !keterangan.trim()) {

@@ -1,86 +1,158 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { buatPegawai, type JabatanDesa, type PegawaiDesa } from "@/domain/PegawaiDesa";
 import { CatatanAbsensi, type DataCatatanAbsensi } from "@/domain/CatatanAbsensi";
 
-interface BasisData { pegawai: Array<{ id: string; nama: string; nipd: string; jabatan: JabatanDesa }>; absensi: DataCatatanAbsensi[] }
+interface BarisPegawai { id: string; nama: string; nipd: string; jabatan: JabatanDesa }
+interface BarisAbsensi { id: string; pegawai_id: string; tanggal: string; status: DataCatatanAbsensi["status"]; jam_masuk: string | null; jam_pulang: string | null; keterangan: string }
 export interface FilterRiwayat { tanggal?: string; dari?: string; sampai?: string; status?: string; pencarian?: string; pegawaiId?: string }
 
-const SEED: BasisData["pegawai"] = [
-  { id: "pg-001", nama: "Siti Aminah", nipd: "3204011201800001", jabatan: "Sekretaris Desa" },
-  { id: "pg-002", nama: "Budi Santoso", nipd: "3204011502850002", jabatan: "Kaur Keuangan" },
-  { id: "pg-003", nama: "Rina Marlina", nipd: "3204014803900003", jabatan: "Kaur Umum dan Perencanaan" },
-  { id: "pg-004", nama: "Agus Setiawan", nipd: "3204011001820004", jabatan: "Kasi Pemerintahan" },
-  { id: "pg-005", nama: "Dewi Lestari", nipd: "3204016104880005", jabatan: "Kasi Pelayanan" },
-  { id: "pg-006", nama: "Hendra Gunawan", nipd: "3204010501790006", jabatan: "Kepala Dusun I" },
-  { id: "pg-007", nama: "Yusuf Maulana", nipd: "3204012202830007", jabatan: "Kepala Dusun II" },
-  { id: "pg-008", nama: "Ratna Wulandari", nipd: "3204016804870008", jabatan: "Kepala Dusun III" },
+const DAFTAR_JABATAN: JabatanDesa[] = [
+  "Kepala Desa",
+  "Sekretaris Desa",
+  "Kaur Tata Usaha dan Umum",
+  "Kaur Keuangan",
+  "Kaur Perencanaan",
+  "Kasi Pemerintahan",
+  "Kasi Kesejahteraan",
+  "Kasi Pelayanan",
+  "Kepala Dusun (Kasun)",
 ];
 
+export function isJabatanDesa(value: unknown): value is JabatanDesa {
+  return typeof value === "string" && DAFTAR_JABATAN.includes(value as JabatanDesa);
+}
+
+function pesanSupabase(error: { code?: string; message: string; details?: string }): Error {
+  if (error.code === "23505") return new Error("Perangkat ini sudah memiliki catatan absensi untuk tanggal tersebut.");
+  if (error.code === "23503") return new Error("Perangkat desa tidak ditemukan.");
+  return new Error(`Operasi database absensi gagal: ${error.message}`);
+}
+
+function ubahJadiCatatan(row: BarisAbsensi): CatatanAbsensi {
+  return CatatanAbsensi.fromJSON({
+    id: row.id,
+    pegawaiId: row.pegawai_id,
+    tanggal: row.tanggal,
+    status: row.status,
+    jamMasuk: row.jam_masuk?.slice(0, 5) || undefined,
+    jamPulang: row.jam_pulang?.slice(0, 5) || undefined,
+    keterangan: row.keterangan,
+  });
+}
+
+// Repository mengabstraksikan Supabase; service dan domain tidak bergantung pada SQL.
 export class RepositoryAbsensi {
-  private readonly filePath = path.join(process.cwd(), "data", "absensi.json");
-  private static antreanTulis: Promise<void> = Promise.resolve();
+  private client: SupabaseClient | null = null;
 
-  private async baca(): Promise<BasisData> {
-    await mkdir(path.dirname(this.filePath), { recursive: true });
-    try {
-      const data = JSON.parse(await readFile(this.filePath, "utf8")) as Partial<BasisData>;
-      return { pegawai: data.pegawai ?? [], absensi: data.absensi ?? [] };
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw new Error("Data absensi tidak dapat dibaca.");
-      const initial: BasisData = { pegawai: SEED, absensi: [] };
-      await this.tulis(initial);
-      return initial;
+  private get supabase(): SupabaseClient {
+    if (this.client) return this.client;
+    const url = process.env.SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !serviceRoleKey) {
+      throw new Error("Konfigurasi Supabase belum lengkap. Isi SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY di environment server.");
     }
-  }
-
-  private async tulis(data: BasisData): Promise<void> {
-    const write = RepositoryAbsensi.antreanTulis.then(async () => {
-      await mkdir(path.dirname(this.filePath), { recursive: true });
-      await writeFile(this.filePath, JSON.stringify(data, null, 2), "utf8");
+    this.client = createClient(url, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
     });
-    RepositoryAbsensi.antreanTulis = write.catch(() => undefined);
-    await write;
+    return this.client;
   }
 
   async ambilSemuaPegawai(): Promise<PegawaiDesa[]> {
-    const data = await this.baca();
-    if (data.pegawai.length === 0) {
-      data.pegawai = SEED;
-      await this.tulis(data);
-    }
-    return data.pegawai.map((pegawai) => buatPegawai(pegawai));
+    const { data, error } = await this.supabase
+      .from("pegawai_desa")
+      .select("id,nama,nipd,jabatan")
+      .order("nama");
+    if (error) throw pesanSupabase(error);
+    return (data as BarisPegawai[]).map((pegawai) => buatPegawai(pegawai));
+  }
+
+  async tambahPegawai(input: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> {
+    const pegawai = buatPegawai({ id: randomUUID(), ...input });
+    const { error } = await this.supabase.from("pegawai_desa").insert({
+      id: pegawai.id,
+      nama: pegawai.nama,
+      nipd: pegawai.nipd,
+      jabatan: pegawai.jabatan,
+    });
+    if (error?.code === "23505") throw new Error("NIPD tersebut sudah digunakan pegawai lain.");
+    if (error) throw pesanSupabase(error);
+    return pegawai;
+  }
+
+  async perbaruiPegawai(id: string, input: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> {
+    const { data, error: cariError } = await this.supabase
+      .from("pegawai_desa")
+      .select("id,nama,nipd,jabatan")
+      .eq("id", id)
+      .maybeSingle();
+    if (cariError) throw pesanSupabase(cariError);
+    if (!data) throw new Error("Pegawai tidak ditemukan.");
+
+    const pegawai = buatPegawai(data as BarisPegawai);
+    pegawai.perbaruiProfil(input.nama, input.nipd, input.jabatan);
+    const { error } = await this.supabase
+      .from("pegawai_desa")
+      .update({ nama: pegawai.nama, nipd: pegawai.nipd, jabatan: pegawai.jabatan })
+      .eq("id", id);
+    if (error?.code === "23505") throw new Error("NIPD tersebut sudah digunakan pegawai lain.");
+    if (error) throw pesanSupabase(error);
+    return pegawai;
   }
 
   async ambilAbsensiByTanggal(tanggal: string): Promise<CatatanAbsensi[]> {
-    return (await this.baca()).absensi.filter((entry) => entry.tanggal === tanggal).map(CatatanAbsensi.fromJSON);
+    const { data, error } = await this.supabase
+      .from("absensi_harian")
+      .select("id,pegawai_id,tanggal,status,jam_masuk,jam_pulang,keterangan")
+      .eq("tanggal", tanggal);
+    if (error) throw pesanSupabase(error);
+    return (data as BarisAbsensi[]).map(ubahJadiCatatan);
   }
 
   async ambilRiwayatAbsensi(filter: FilterRiwayat = {}): Promise<CatatanAbsensi[]> {
-    let records = (await this.baca()).absensi.map(CatatanAbsensi.fromJSON);
-    if (filter.tanggal) records = records.filter((entry) => entry.tanggal === filter.tanggal);
-    if (filter.dari) records = records.filter((entry) => entry.tanggal >= filter.dari!);
-    if (filter.sampai) records = records.filter((entry) => entry.tanggal <= filter.sampai!);
-    if (filter.status && filter.status !== "Semua status") records = records.filter((entry) => entry.status === filter.status);
-    if (filter.pegawaiId) records = records.filter((entry) => entry.pegawaiId === filter.pegawaiId);
-    return records.sort((a, b) => b.tanggal.localeCompare(a.tanggal) || (a.jamMasuk ?? "").localeCompare(b.jamMasuk ?? ""));
+    let query = this.supabase
+      .from("absensi_harian")
+      .select("id,pegawai_id,tanggal,status,jam_masuk,jam_pulang,keterangan");
+    if (filter.tanggal) query = query.eq("tanggal", filter.tanggal);
+    if (filter.dari) query = query.gte("tanggal", filter.dari);
+    if (filter.sampai) query = query.lte("tanggal", filter.sampai);
+    if (filter.status && filter.status !== "Semua status") query = query.eq("status", filter.status);
+    if (filter.pegawaiId) query = query.eq("pegawai_id", filter.pegawaiId);
+    const { data, error } = await query.order("tanggal", { ascending: false }).order("jam_masuk", { ascending: true });
+    if (error) throw pesanSupabase(error);
+    return (data as BarisAbsensi[]).map(ubahJadiCatatan);
   }
 
   async simpanAbsensi(catatan: CatatanAbsensi): Promise<CatatanAbsensi> {
-    const data = await this.baca();
-    if (data.absensi.some((record) => record.id === catatan.id)) throw new Error("Catatan absensi dengan ID tersebut sudah ada.");
-    data.absensi.push(catatan.toJSON());
-    await this.tulis(data);
+    const data = catatan.toJSON();
+    const { error } = await this.supabase.from("absensi_harian").insert({
+      id: data.id,
+      pegawai_id: data.pegawaiId,
+      tanggal: data.tanggal,
+      status: data.status,
+      jam_masuk: data.jamMasuk ?? null,
+      jam_pulang: data.jamPulang ?? null,
+      keterangan: data.keterangan,
+    });
+    if (error) throw pesanSupabase(error);
     return catatan;
   }
 
   async perbaruiAbsensi(catatan: CatatanAbsensi): Promise<CatatanAbsensi> {
-    const data = await this.baca();
-    const index = data.absensi.findIndex((record) => record.id === catatan.id);
-    if (index < 0) throw new Error("Catatan absensi tidak ditemukan.");
-    data.absensi[index] = catatan.toJSON();
-    await this.tulis(data);
+    const data = catatan.toJSON();
+    const { data: updated, error } = await this.supabase
+      .from("absensi_harian")
+      .update({
+        status: data.status,
+        jam_masuk: data.jamMasuk ?? null,
+        jam_pulang: data.jamPulang ?? null,
+        keterangan: data.keterangan,
+      })
+      .eq("id", data.id)
+      .select("id")
+      .maybeSingle();
+    if (error) throw pesanSupabase(error);
+    if (!updated) throw new Error("Catatan absensi tidak ditemukan.");
     return catatan;
   }
 

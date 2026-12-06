@@ -1,9 +1,11 @@
 import { CatatanAbsensi, STATUS_ABSENSI, type StatusAbsensi } from "@/domain/CatatanAbsensi";
 import { RepositoryAbsensi, type FilterRiwayat } from "@/repositories/RepositoryAbsensi";
+import type { JabatanDesa, PegawaiDesa } from "@/domain/PegawaiDesa";
 
 const STATUS_KHUSUS: StatusAbsensi[] = ["Dinas Luar", "Izin", "Sakit", "Alpha"];
 export const BATAS_ABSEN_HARIAN = "15:00";
 
+// Service mengoordinasikan objek domain dan repository untuk use case absensi.
 export class LayananAbsensi {
   private static antreanAlpha: Promise<void> = Promise.resolve();
 
@@ -11,6 +13,8 @@ export class LayananAbsensi {
 
   async ambilSemuaPegawai() { return this.repository.ambilSemuaPegawai(); }
   async ambilRiwayatAbsensi(filter: FilterRiwayat = {}) { return this.repository.ambilRiwayatAbsensi(filter); }
+  async tambahPegawai(data: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> { return this.repository.tambahPegawai(data); }
+  async perbaruiPegawai(id: string, data: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> { return this.repository.perbaruiPegawai(id, data); }
 
   async tandaiAlphaOtomatis(tanggal: string, sekarang = new Date()): Promise<number> {
     let bukaAntrean!: () => void;
@@ -65,6 +69,7 @@ export class LayananAbsensi {
     }
   }
 
+  // Polimorfisme: evaluasi dipanggil pada PegawaiDesa tanpa memilih subclass di sini.
   async catatMasuk(pegawaiId: string, tanggal: string, jamMasuk: string): Promise<CatatanAbsensi> {
     const [pegawai, hariIni] = await Promise.all([this.repository.ambilSemuaPegawai(), this.repository.ambilAbsensiByTanggal(tanggal)]);
     if (hariIni.some((catatan) => catatan.pegawaiId === pegawaiId)) throw new Error("Perangkat ini sudah memiliki catatan absensi untuk tanggal tersebut.");
