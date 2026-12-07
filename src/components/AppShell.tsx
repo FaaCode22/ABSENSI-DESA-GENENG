@@ -32,7 +32,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <a className="skip-link" href="#konten-halaman">Lewati ke konten utama</a>
     <button className={`drawer-scrim ${sidebarTerbuka ? "scrim-visible" : ""}`} aria-label="Tutup menu navigasi" onClick={() => setSidebarTerbuka(false)} tabIndex={sidebarTerbuka ? 0 : -1} />
     <aside className={`sidebar ${sidebarTerbuka ? "sidebar-open" : ""}`} aria-label="Navigasi utama">
-      <a className="sidebar-brand" href="/"><Image src="/images/logo.png" alt="Lambang Balai Desa" width={56} height={64} priority/><span className="brand-copy"><strong>Balai Desa</strong><small>Maju Bersama</small></span></a>
+      <a className="sidebar-brand" href="/"><Image src="/images/logo.png" alt="Lambang Balai Desa" width={56} height={64} priority/><span className="brand-copy"><strong>Balai Desa</strong><small>Geneng</small></span></a>
       <div className="sidebar-rule" />
       <p className="sidebar-section-label">MENU UTAMA</p>
       <nav>{navigasi.map((item) => <Link key={item.href} className={`sidebar-link ${pathname === item.href ? "sidebar-link-active" : ""}`} href={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setSidebarTerbuka(false)}><Icon name={item.icon as IconName} size={21} /><span>{item.label}</span></Link>)}</nav>
