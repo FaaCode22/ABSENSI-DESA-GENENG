@@ -265,3 +265,9 @@ body{font-size:17px}
 .weekly-day>strong{animation:trend-value-in .4s ease both}.weekly-day:nth-child(2)>strong{animation-delay:.07s}.weekly-day:nth-child(3)>strong{animation-delay:.14s}.weekly-day:nth-child(4)>strong{animation-delay:.21s}.weekly-day:nth-child(5)>strong{animation-delay:.28s}.weekly-day:nth-child(6)>strong{animation-delay:.35s}.weekly-day:nth-child(7)>strong{animation-delay:.42s}
 .weekly-day:hover .weekly-bar{filter:brightness(1.12);transform:scaleY(1.035)}
 @media(prefers-reduced-motion:reduce){.sidebar.sidebar-open nav .sidebar-link,.weekly-bar,.weekly-day>strong{animation:none!important;transform:none!important;opacity:1!important}.sidebar nav .sidebar-link,.weekly-bar{transition:none!important}}
+
+/* Per-word heading reveal. Text stays readable without JS or on touch layouts. */
+.reveal-text{display:flex;flex-wrap:wrap;column-gap:.28em;row-gap:0}
+.reveal-word{display:inline-block;overflow:hidden;padding-bottom:.08em}.reveal-word-inner{display:inline-block;will-change:transform}
+@media(max-width:1023px){.reveal-text{display:block}.reveal-word{overflow:visible;padding-bottom:0}.reveal-word-inner{transform:none!important;opacity:1!important;will-change:auto}}
+@media(prefers-reduced-motion:reduce){.reveal-word{overflow:visible;padding-bottom:0}.reveal-word-inner{transform:none!important;opacity:1!important}}
