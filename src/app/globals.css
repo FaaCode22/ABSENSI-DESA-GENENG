@@ -244,3 +244,17 @@ body{font-size:17px}
   .mobile-card-meta,.mobile-card-meta strong{font-size:11px}
   .mobile-bottom-nav a{font-size:11px}
 }
+
+@keyframes trend-bar-rise{from{transform:scaleY(.04);opacity:.45}to{transform:scaleY(1);opacity:1}}
+@keyframes trend-value-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sidebar-content-in{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+.sidebar nav .sidebar-link{transition:background-color .2s ease,color .2s ease,transform .2s ease,padding-left .2s ease}
+.sidebar nav .sidebar-link:hover{transform:translateX(3px);padding-left:15px}
+.sidebar.sidebar-open nav .sidebar-link{animation:sidebar-content-in .28s ease both}
+.sidebar.sidebar-open nav .sidebar-link:nth-child(2){animation-delay:.045s}
+.sidebar.sidebar-open nav .sidebar-link:nth-child(3){animation-delay:.09s}
+.weekly-bar{transform:scaleY(0);transform-origin:bottom;animation:trend-bar-rise .8s cubic-bezier(.2,.75,.25,1) both}
+.weekly-day:nth-child(2) .weekly-bar{animation-delay:.07s}.weekly-day:nth-child(3) .weekly-bar{animation-delay:.14s}.weekly-day:nth-child(4) .weekly-bar{animation-delay:.21s}.weekly-day:nth-child(5) .weekly-bar{animation-delay:.28s}.weekly-day:nth-child(6) .weekly-bar{animation-delay:.35s}.weekly-day:nth-child(7) .weekly-bar{animation-delay:.42s}
+.weekly-day>strong{animation:trend-value-in .4s ease both}.weekly-day:nth-child(2)>strong{animation-delay:.07s}.weekly-day:nth-child(3)>strong{animation-delay:.14s}.weekly-day:nth-child(4)>strong{animation-delay:.21s}.weekly-day:nth-child(5)>strong{animation-delay:.28s}.weekly-day:nth-child(6)>strong{animation-delay:.35s}.weekly-day:nth-child(7)>strong{animation-delay:.42s}
+.weekly-day:hover .weekly-bar{filter:brightness(1.12);transform:scaleY(1.035)}
+@media(prefers-reduced-motion:reduce){.sidebar.sidebar-open nav .sidebar-link,.weekly-bar,.weekly-day>strong{animation:none!important;transform:none!important;opacity:1!important}.sidebar nav .sidebar-link,.weekly-bar{transition:none!important}}
