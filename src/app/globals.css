@@ -621,6 +621,14 @@ body{font-size:17px}
     .records-page-pegawai .pegawai-dialog .pegawai-form-actions button{min-width:0;min-height:44px;padding:0 8px;border-radius:12px;font-size:13px}
     .records-page-pegawai .pegawai-dialog .pegawai-form-actions .status-edit-cancel{border-color:#d6dde4;background:#fff;color:#526071}
   }
+
+  @media(max-width:640px){
+    .dashboard-route .mobile-brand-header{height:114px;padding:20px 20px 28px}
+    .dashboard-route .dashboard-main{padding-top:114px}
+    .dashboard-route .mobile-header-date{top:90px;left:20px}
+    .dashboard-route .welcome-banner{padding:0 16px 26px}
+    .dashboard-route .donut-legend .legend-blue{display:grid}
+  }
   .mobile-bottom-nav{
     right:0;
     bottom:0;
