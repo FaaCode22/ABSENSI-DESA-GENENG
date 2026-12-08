@@ -11,10 +11,10 @@ function IkonNavigasi({ nama, ukuran = 20 }: { nama: IconName; ukuran?: number }
   return <Icon name={nama} size={ukuran} />;
 }
 
-const navigasi: Array<{ href: string; label: string; icon: IconName }> = [
-  { href: "/", label: "Dashboard", icon: "home" },
-  { href: "/rekap", label: "Rekap Kehadiran", icon: "chart" },
-  { href: "/pegawai", label: "Daftar Pegawai", icon: "users" },
+const navigasi: Array<{ href: string; label: string; icon: IconName; mobileIcon: IconName }> = [
+  { href: "/", label: "Dashboard", icon: "home", mobileIcon: "mobile-nav-home" },
+  { href: "/rekap", label: "Rekap Kehadiran", icon: "chart", mobileIcon: "mobile-nav-chart" },
+  { href: "/pegawai", label: "Daftar Pegawai", icon: "users", mobileIcon: "mobile-nav-users" },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -26,6 +26,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", tutup);
     return () => window.removeEventListener("keydown", tutup);
   }, []);
+
+  if (pathname === "/login") return <>{children}</>;
 
   const judul = navigasi.find((item) => item.href === pathname)?.label ?? "Dashboard";
   const tanggalHariIni = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
@@ -43,7 +45,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <header className="mobile-brand-header"><span className="mobile-header-home"><Icon name="home" size={24}/></span><span className="mobile-header-copy"><strong>Balai Desa Geneng</strong><small>Sistem Kehadiran</small></span><time className="mobile-header-date">{tanggalHariIni}</time><button className="logout-button logout-mobile" aria-label="Keluar" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); router.replace("/login"); router.refresh(); }}><Icon name="logout" size={21}/></button></header>
       <header className="topbar"><div className="topbar-title"><h1>{judul}</h1><span>Balai Desa Geneng</span></div><div className="topbar-spacer"/><div className="today-display"><Icon name="calendar" size={17}/><span>{new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date())}</span></div><div className="topbar-divider"/><div className="profile-menu"><button className="profile-summary-button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); router.replace("/login"); router.refresh(); }}><span className="profile-avatar"><Icon name="users" size={19}/></span><span className="profile-name">Administrator</span></button></div></header>
       <main className="dashboard-content" id="konten-halaman">{children}<footer className="app-footer"><span>PEMERINTAH DESA GENENG <i>/</i> SISTEM KEHADIRAN</span><span>Data absensi aktual dari sistem desa</span></footer></main>
-      <nav className="mobile-bottom-nav" aria-label="Navigasi bawah">{navigasi.map((item) => <Link key={item.href} href={item.href} className={pathname === item.href ? "mobile-nav-active" : ""} aria-current={pathname === item.href ? "page" : undefined}><span className="mobile-nav-icon"><Icon name={item.icon as IconName} size={21} /></span><span>{item.href === "/rekap" ? "Rekap" : item.href === "/pegawai" ? "Pegawai" : "Dashboard"}</span></Link>)}</nav>
+      <nav className="mobile-bottom-nav" aria-label="Navigasi bawah">{navigasi.map((item) => <Link key={item.href} href={item.href} className={pathname === item.href ? "mobile-nav-active" : ""} aria-current={pathname === item.href ? "page" : undefined}><span className="mobile-nav-icon"><Icon name={item.mobileIcon} size={22} strokeWidth={1.9} /></span><span>{item.href === "/rekap" ? "Rekap" : item.href === "/pegawai" ? "Pegawai" : "Dashboard"}</span></Link>)}</nav>
     </div>
   </div>
 }

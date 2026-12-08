@@ -17,7 +17,18 @@ export type IconName =
   | "search"
   | "logout"
   | "close"
-  | "chevron-down";
+  | "chevron-down"
+  | "mobile-home-brand"
+  | "mobile-logout"
+  | "mobile-nav-home"
+  | "mobile-nav-chart"
+  | "mobile-nav-users"
+  | "mobile-chevron-right"
+  | "mobile-calendar"
+  | "mobile-download"
+  | "mobile-plus"
+  | "mobile-search"
+  | "mobile-pin";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-6h5v6" /></>,
@@ -35,6 +46,17 @@ const PATHS: Record<IconName, React.ReactNode> = {
   logout: <><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15" /><path d="M10 8 6 12l4 4" /><path d="M6 12h9" /></>,
   close: <><path d="m6 6 12 12" /><path d="m18 6-12 12" /></>,
   "chevron-down": <><path d="m6 9.5 6 6 6-6" /></>,
+  "mobile-home-brand": <><path d="M4 21V9l8-5 8 5v12" /><path d="M9 21v-6h6v6" /><path d="M3 21h18" /></>,
+  "mobile-logout": <><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="m10 17 5-5-5-5" /><path d="M15 12H4" /></>,
+  "mobile-nav-home": <><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10" /></>,
+  "mobile-nav-chart": <><path d="M5 20V11M12 20V4M19 20v-6" /></>,
+  "mobile-nav-users": <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2" /></>,
+  "mobile-chevron-right": <><path d="m9 6 6 6-6 6" /></>,
+  "mobile-calendar": <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  "mobile-download": <><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></>,
+  "mobile-plus": <><path d="M12 5v14M5 12h14" /></>,
+  "mobile-search": <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+  "mobile-pin": <><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
 };
 
 export default function Icon({ name, size = 20, className, ...rest }: { name: IconName; size?: number; className?: string } & Omit<SVGProps<SVGSVGElement>, "name">) {
