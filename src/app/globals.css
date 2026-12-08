@@ -90,7 +90,8 @@ body{font-size:16px}
 @media(max-width:420px){.topbar-title h1{font-size:15px}.welcome-copy>p{font-size:15px}.welcome-copy h2{font-size:22px}.welcome-message{font-size:11px}.stat-label{font-size:10px}.stat-foot{font-size:9px}.section-heading h2,.side-column .section-heading h2{font-size:14px}.attendance-table th,.row-number,.table-person strong,.job-title,.attendance-badge,.table-time strong,.table-note{font-size:10px}.monthly-metrics>p,.monthly-metrics strong{font-size:11px}}
 
 .mobile-brand-header,.mobile-bottom-nav,.attendance-mobile-list{display:none}
-.mobile-person-description,.status-chips{display:none}
+.mobile-dashboard-attendance,.mobile-weekly-trend,.mobile-location-link{display:none}
+.mobile-person-description,.status-chips,.mobile-calendar-icon,.mobile-employee-date-control{display:none}
 @media(max-width:767px){
   html,body{max-width:100%;overflow-x:hidden}
   .sidebar{display:none}
@@ -451,5 +452,377 @@ body{font-size:17px}
   .records-page-pegawai .page-intro .add-pegawai-button{padding:0 11px;font-size:13px}
   .report-stat-grid .stat-card{padding:12px}
   .records-page-rekap .mobile-card-attendance{font-size:12px}
+}
+
+@media(max-width:640px){
+  .records-route .mobile-brand-header{display:none}
+
+  @media(max-width:640px){
+    .records-page-rekap .page-intro{gap:14px}
+    .records-page-rekap .page-intro-copy>.section-kicker{color:#15803d;font-size:12px}
+    .records-page-rekap .page-intro h2{font-size:26px}
+    .records-page-rekap .page-intro-copy>p:last-child{margin-top:8px;color:#526071;font-size:13px}
+    .records-page-rekap .report-date-actions{grid-template-columns:minmax(0,1fr) 48px;gap:10px}
+    .records-page-rekap .report-date-actions .date-filter{min-height:48px;gap:10px;padding:0 12px;border:1px solid #e7ebef;border-radius:12px}
+    .records-page-rekap .report-date-actions .date-filter svg{width:20px;height:20px;flex:none;color:#15803d}
+    .records-page-rekap .report-date-actions .date-filter>span[aria-hidden="true"]{display:none}
+    .records-page-rekap .report-date-actions .mobile-calendar-icon{display:block}
+    .records-page-rekap .report-date-actions .date-filter input{width:100%;min-width:0;height:46px;font-size:15px}
+    .records-page-rekap .report-date-actions .export-link{width:48px;height:48px;min-height:48px;border:1px solid #e7ebef;border-radius:12px;background:#fff;color:#15803d}
+    .report-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0}
+    .report-stat-grid .stat-card{min-width:0;min-height:90px;padding:12px;border:1px solid #e7ebef;border-radius:16px;background:#fff;box-shadow:none}
+    .report-stat-grid .stat-warning,.report-stat-grid .stat-danger{background:#fff}
+    .report-stat-grid .stat-copy{gap:5px;padding-left:16px}
+    .report-stat-grid .stat-copy:before{top:5px;width:8px;height:8px;background:#94a3b8}
+    .report-stat-grid .stat-success .stat-copy:before{background:#16a34a}
+    .report-stat-grid .stat-warning .stat-copy:before{background:#cbd5e1}
+    .report-stat-grid .stat-danger .stat-copy:before{background:#f59e0b}
+    .report-stat-grid .stat-label{overflow:hidden;color:#526071;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+    .report-stat-grid .stat-value{color:#1e293b;font-size:26px;line-height:1.1}
+    .report-stat-grid .stat-foot{margin:0;color:#526071;font-size:12px;line-height:1.3}
+    .records-page-rekap .table-toolbar{padding:0 0 14px}
+    .records-page-rekap .search-control{width:100%;height:48px;border-radius:12px}
+    .records-page-rekap .search-control input{font-size:15px}
+    .records-page-rekap .status-chips{gap:8px;padding:0 0 3px;scrollbar-width:none}
+    .records-page-rekap .status-chips::-webkit-scrollbar{display:none}
+    .records-page-rekap .status-chips button{min-height:44px;padding:0 16px;border-color:#d6dde4;color:#526071}
+    .records-page-rekap .status-chips button.status-chip-active{border-color:#166534;background:#166534;color:#fff}
+    .records-page-rekap .attendance-mobile-list{gap:12px;padding:0}
+    .records-page-rekap .attendance-mobile-card{padding:14px;border:1px solid #e7ebef;border-radius:16px;background:#fff;box-shadow:none}
+    .records-page-rekap .mobile-card-person{min-height:52px;gap:8px;padding-bottom:12px;border-bottom:1px solid #e7ebef}
+    .records-page-rekap .table-person-select,.records-page-rekap .table-person-static{min-width:0;gap:10px}
+    .records-page-rekap .person-avatar{width:40px;height:40px;background:#dcfce7;color:#166534;font-size:12px}
+    .records-page-rekap .table-person>span:last-child{min-width:0;gap:3px}
+    .records-page-rekap .table-person strong{overflow:hidden;color:#1e293b;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+    .records-page-rekap .table-person small{color:#526071;font-size:12px}
+    .records-page-rekap .table-person>span:last-child>small:not(.mobile-person-description){display:none}
+    .records-page-rekap .mobile-person-description{display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .records-page-rekap .mobile-card-person>.attendance-badge{min-height:30px;flex:none;padding:5px 9px;font-size:12px}
+    .records-page-rekap .attendance-badge i{width:7px;height:7px}
+    .records-page-rekap .badge-hadir{border-color:#bbf7d0;background:#dcfce7;color:#166534}
+    .records-page-rekap .badge-terlambat{border-color:#fed7aa;background:#ffedd5;color:#9a3412}
+    .records-page-rekap .badge-khusus{border-color:#bae6fd;background:#e0f2fe;color:#075985}
+    .records-page-rekap .badge-alpha{border-color:#fecaca;background:#fee2e2;color:#991b1b}
+    .records-page-rekap .badge-belum{border-color:#e2e8f0;background:#f1f5f9;color:#475569}
+    .records-page-rekap .mobile-card-attendance{min-height:44px;gap:10px;padding-top:10px;color:#526071;font-size:13px}
+    .records-page-rekap .mobile-card-attendance strong{font-size:14px}
+    .records-page-rekap .mobile-card-attendance>span:last-child{max-width:48%;color:#526071}
+    .records-page-rekap .status-editor{gap:10px;padding:12px;border:1px solid #e7ebef;border-radius:12px;background:#f4f7f8}
+    .records-page-rekap .status-editor label{gap:6px;color:#1e293b;font-size:13px}
+    .records-page-rekap .status-editor select,.records-page-rekap .status-editor input{height:48px;padding:0 12px;border-radius:12px;font-size:15px}
+    .records-page-rekap .status-editor button,.records-page-rekap .checkout-button{min-height:44px;padding:0 12px;border-radius:10px;font-size:13px}
+    .records-page-rekap .mobile-card-meta{min-height:44px;align-items:center;padding-top:8px}
+    .records-page-rekap .table-footer{padding:12px 0;border:0;color:#526071;font-size:12px}
+    .records-page-rekap .history-note{display:none}
+    .records-page-rekap .loading-state{gap:10px;padding:0}
+    .records-page-rekap .loading-state span{height:88px;border:1px dashed #cbd5e1;border-radius:16px;background:#fff;animation:none}
+    .records-page-rekap>.empty-state,.records-page-rekap .records-table-card>.empty-state{padding:22px;border:1px dashed #cbd5e1;border-radius:16px;background:#fff}
+    .records-page-rekap .empty-state strong{color:#1e293b;font-size:14px}
+    .records-page-rekap .empty-state p{color:#526071;font-size:13px}
+  }
+
+  @media(max-width:640px){
+    .records-page-pegawai .page-intro-copy>.section-kicker{color:#15803d;font-size:12px}
+    .records-page-pegawai .page-intro h2{font-size:26px}
+    .records-page-pegawai .page-intro-copy>p:last-child{margin-top:8px;color:#526071;font-size:13px}
+    .records-page-pegawai .page-title-row{align-items:center}
+    .records-page-pegawai .page-intro .add-pegawai-button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#166534;color:#fff;font-size:14px}
+    .records-page-pegawai .mobile-employee-date-control{display:block;width:100%;margin-top:14px}
+    .records-page-pegawai .mobile-employee-date-control .date-filter{
+      display:flex;
+      width:100%;
+      min-height:48px;
+      align-items:center;
+      gap:10px;
+      padding:0 12px;
+      border:1px solid #e7ebef;
+      border-radius:12px;
+      background:#fff;
+      color:#15803d;
+    }
+    .records-page-pegawai .mobile-employee-date-control .date-filter svg{width:20px;height:20px;flex:none}
+    .records-page-pegawai .mobile-employee-date-control .date-filter input{width:100%;min-width:0;height:46px;font-size:15px}
+    .records-page-pegawai .records-table-card>.attendance-heading{display:none}
+    .records-page-pegawai .pegawai-management{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin:0 0 14px;
+      padding:14px;
+      border:1px solid #e7ebef;
+      border-radius:16px;
+      background:#fff;
+    }
+    .records-page-pegawai .pegawai-management label{grid-column:1/-1;gap:7px;color:#1e293b;font-size:13px}
+    .records-page-pegawai .pegawai-management select{width:100%;height:48px;padding:0 12px;border:1px solid #d6dde4;border-radius:12px;font-size:15px}
+    .records-page-pegawai .pegawai-management>button{min-height:44px;border-radius:12px;background:#166534;font-size:13px}
+    .records-page-pegawai .pegawai-management>button.delete-pegawai-button{border-color:#b91c1c;background:#fff;color:#b91c1c}
+    .records-page-pegawai .table-toolbar{grid-template-columns:minmax(0,1fr) 48px;padding:0 0 14px}
+    .records-page-pegawai .search-control{height:48px;border-radius:12px}
+    .records-page-pegawai .search-control input{font-size:15px}
+    .records-page-pegawai .attendance-mobile-list{gap:10px;padding:0}
+    .records-page-pegawai .attendance-mobile-card{padding:14px;border:1px solid #e7ebef;border-radius:16px;background:#fff;box-shadow:none}
+    .records-page-pegawai .mobile-card-person{min-height:52px;gap:8px}
+    .records-page-pegawai .table-person-select{min-width:0;gap:10px}
+    .records-page-pegawai .person-avatar{width:40px;height:40px;background:#dcfce7;color:#166534;font-size:12px}
+    .records-page-pegawai .table-person>span:last-child{min-width:0;gap:3px}
+    .records-page-pegawai .table-person strong{overflow:hidden;color:#1e293b;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+    .records-page-pegawai .table-person small{color:#526071;font-size:12px}
+    .records-page-pegawai .table-person>span:last-child>small:not(.mobile-person-description){display:none}
+    .records-page-pegawai .mobile-person-description{display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .records-page-pegawai .person-chevron{width:20px;height:20px;flex:none;color:#526071}
+    .records-page-pegawai .mobile-card-person>.attendance-badge{min-height:30px;flex:none;padding:5px 9px;border-radius:99px;font-size:12px}
+    .records-page-pegawai .badge-hadir{border-color:#bbf7d0;background:#dcfce7;color:#166534}
+    .records-page-pegawai .badge-terlambat{border-color:#fed7aa;background:#ffedd5;color:#9a3412}
+    .records-page-pegawai .badge-khusus{border-color:#bae6fd;background:#e0f2fe;color:#075985}
+    .records-page-pegawai .badge-alpha{border-color:#fecaca;background:#fee2e2;color:#991b1b}
+    .records-page-pegawai .badge-belum{border-color:#e2e8f0;background:#f1f5f9;color:#475569}
+    .records-page-pegawai .employee-detail-inline{margin:10px 0 0;padding:12px;border:0;border-radius:14px;background:#f4f7f8}
+    .records-page-pegawai .employee-detail-inline .employee-detail-header{display:none}
+    .records-page-pegawai .employee-detail-inline .employee-detail-attendance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 0 12px;border:0}
+    .records-page-pegawai .employee-detail-attendance>div{min-width:0;gap:5px}
+    .records-page-pegawai .employee-detail-attendance span{color:#526071;font-size:12px}
+    .records-page-pegawai .employee-detail-attendance strong{overflow:hidden;color:#1e293b;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+    .records-page-pegawai .employee-inline-actions{display:none}
+    .records-page-pegawai .employee-detail-inline .employee-status-form{
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:12px;
+      margin-top:0;
+      padding:12px 0 0;
+      border-top:1px solid #dfe5e9;
+    }
+    .records-page-pegawai .employee-detail-inline .employee-status-form h3{grid-column:1;margin:0;color:#1e293b;font-size:14px}
+    .records-page-pegawai .employee-detail-inline .employee-status-form>label{gap:7px;color:#1e293b;font-size:13px}
+    .records-page-pegawai .employee-detail-inline .employee-status-form input,.records-page-pegawai .employee-detail-inline .employee-status-form select{height:48px;padding:0 12px;border:1px solid #d6dde4;border-radius:12px;font-size:15px}
+    .records-page-pegawai .employee-detail-inline .pegawai-form-actions{display:grid;grid-column:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0}
+    .records-page-pegawai .employee-detail-inline .pegawai-form-actions button{min-width:0;min-height:44px;padding:0 8px;border-radius:12px;font-size:13px}
+    .records-page-pegawai .employee-detail-inline .pegawai-form-actions .status-edit-cancel{border-color:#d6dde4;background:#fff;color:#526071}
+    .records-page-pegawai .employee-detail-inline .pegawai-form-actions button[type="submit"]{border-color:#166534;background:#166534;color:#fff}
+    .records-page-pegawai .mobile-card-meta{min-height:44px;margin:0}
+    .records-page-pegawai .table-footer{padding:12px 0;border:0;color:#526071;font-size:12px}
+    .records-page-pegawai .pegawai-dialog-backdrop{align-items:end;padding:0;background:#0f172a80}
+    .records-page-pegawai .pegawai-dialog{
+      width:100%;
+      max-height:90vh;
+      max-height:90dvh;
+      overflow-y:auto;
+      padding:22px 16px calc(16px + env(safe-area-inset-bottom));
+      border:0;
+      border-radius:20px 20px 0 0;
+      box-shadow:none;
+    }
+    .records-page-pegawai .pegawai-dialog .section-heading h2{font-size:20px}
+    .records-page-pegawai .pegawai-dialog .dialog-close{width:44px;height:44px;min-width:44px;min-height:44px}
+    .records-page-pegawai .pegawai-dialog .pegawai-form{gap:14px;margin-top:18px}
+    .records-page-pegawai .pegawai-dialog .pegawai-form>label{gap:7px;color:#1e293b;font-size:14px}
+    .records-page-pegawai .pegawai-dialog .pegawai-form input,.records-page-pegawai .pegawai-dialog .pegawai-form select{height:48px;padding:0 12px;border:1px solid #d6dde4;border-radius:12px;font-size:15px}
+    .records-page-pegawai .pegawai-dialog .pegawai-form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+    .records-page-pegawai .pegawai-dialog .pegawai-form-actions button{min-width:0;min-height:44px;padding:0 8px;border-radius:12px;font-size:13px}
+    .records-page-pegawai .pegawai-dialog .pegawai-form-actions .status-edit-cancel{border-color:#d6dde4;background:#fff;color:#526071}
+  }
+  .mobile-bottom-nav{
+    right:0;
+    bottom:0;
+    left:0;
+    height:calc(72px + env(safe-area-inset-bottom));
+    padding:6px 12px env(safe-area-inset-bottom);
+    border:0;
+    border-top:1px solid #e7ebef;
+    border-radius:0;
+    background:#fff;
+    box-shadow:none;
+  }
+  .mobile-bottom-nav a{
+    min-height:44px;
+    gap:4px;
+    border-radius:0;
+    color:#526071;
+    font-size:12px;
+    font-weight:600;
+  }
+  .mobile-bottom-nav .mobile-nav-icon{
+    width:56px;
+    height:30px;
+    border-radius:15px;
+    background:transparent;
+    color:inherit;
+  }
+  .mobile-bottom-nav a.mobile-nav-active{
+    color:#166534;
+    font-weight:700;
+  }
+  .mobile-bottom-nav a.mobile-nav-active .mobile-nav-icon{
+    background:#dcfce7;
+    color:#166534;
+  }
+  .mobile-bottom-nav a.mobile-nav-center{padding-top:0}
+  .mobile-bottom-nav a.mobile-nav-center .mobile-nav-icon{
+    position:static;
+    width:56px;
+    height:30px;
+    border:0;
+    border-radius:15px;
+    background:transparent;
+    color:inherit;
+    box-shadow:none;
+  }
+  .mobile-bottom-nav a.mobile-nav-center.mobile-nav-active .mobile-nav-icon{
+    background:#dcfce7;
+    color:#166534;
+  }
+  .dashboard-content{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .app-footer{display:none}
+}
+
+@media(max-width:640px){
+  .dashboard-route .dashboard-home{gap:16px}
+  .dashboard-route .welcome-banner{padding-bottom:26px}
+  .dashboard-route .welcome-kicker{display:none}
+  .dashboard-route .welcome-copy>p{font-size:14px}
+  .dashboard-route .welcome-copy h2{font-size:25px}
+  .dashboard-route .dashboard-home>.stat-grid{display:none}
+  .dashboard-route .dashboard-home .summary-card{
+    position:relative;
+    z-index:2;
+    order:2;
+    margin-top:-44px;
+    padding:18px 16px;
+    border-radius:20px;
+    box-shadow:0 6px 18px #0f172a10;
+  }
+  .dashboard-route .summary-card .section-heading-title{gap:0}
+  .dashboard-route .summary-card .heading-icon,.dashboard-route .summary-card .section-kicker{display:none}
+  .dashboard-route .summary-card .section-heading h2{color:#1e293b;font-size:15px}
+  .dashboard-route .summary-total{color:#526071;font-size:13px;white-space:nowrap}
+  .dashboard-route .summary-body{display:block;margin-top:12px}
+  .dashboard-route .donut-area{
+    min-height:0;
+    justify-content:space-between;
+    gap:14px;
+    padding:8px 0 0;
+    border:0;
+    flex-direction:row;
+  }
+  .dashboard-route .donut-chart{
+    width:112px;
+    height:112px;
+    background:conic-gradient(#16a34a 0 var(--donut-present),#f59e0b var(--donut-present) calc(var(--donut-present) + var(--donut-late)),#e2e8f0 calc(var(--donut-present) + var(--donut-late)) 100%);
+  }
+  .dashboard-route .donut-center{width:82px;height:82px}
+  .dashboard-route .donut-center strong{font-size:24px}
+  .dashboard-route .donut-center span{font-size:11px}
+  .dashboard-route .donut-legend{width:min(58%,220px);grid-template-columns:1fr;gap:0}
+  .dashboard-route .donut-legend{min-width:0}
+  .dashboard-route .donut-legend p{grid-template-columns:10px minmax(0,1fr) auto;gap:8px;padding:7px 0;color:#526071;font-size:13px}
+  .dashboard-route .donut-legend p strong{color:#1e293b;font-size:13px}
+  .dashboard-route .donut-legend .legend-blue{display:none}
+  .dashboard-route .donut-legend .legend-total{display:none}
+  .dashboard-route .dashboard-home>.checkin-card{order:3}
+  .dashboard-route .checkin-card{padding:16px;border-radius:20px;box-shadow:none}
+  .dashboard-route .checkin-card .section-heading-title{gap:0}
+  .dashboard-route .checkin-card .heading-icon,.dashboard-route .checkin-meta{display:none}
+  .dashboard-route .checkin-card .section-heading h2{font-size:15px}
+  .dashboard-route .checkin-tabs{margin-top:14px;border:0;border-radius:12px;background:#f1f5f9;padding:4px}
+  .dashboard-route .checkin-tabs button{min-width:0;min-height:44px;flex:1;padding:0 8px;border:0;border-radius:9px;font-size:13px}
+  .dashboard-route .checkin-tabs button.checkin-tab-active{background:#fff;color:#166534;font-weight:700;box-shadow:0 1px 3px #0f172a12}
+  .dashboard-route .checkin-form{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:16px}
+  .dashboard-route .checkin-form>label,.dashboard-route .checkin-form>label:first-child,.dashboard-route .checkin-note-field,.dashboard-route .checkin-submit{grid-column:1}
+  .dashboard-route .checkin-form>label{gap:7px;color:#1e293b;font-size:14px}
+  .dashboard-route .checkin-form input,.dashboard-route .checkin-form select{height:48px;padding:0 14px;border-radius:12px;font-size:15px}
+  .dashboard-route .checkin-form small{color:#526071;font-size:12px}
+  .dashboard-route .checkin-submit{min-height:52px;justify-content:center;border-radius:14px;background:#166534;font-size:15px}
+  .dashboard-route .checkin-submit svg{display:none}
+  .dashboard-route .notice{align-items:center;margin-top:0;padding:8px;border-radius:12px;font-size:14px}
+  .dashboard-route .notice button{width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+  .dashboard-route .dashboard-attendance{display:none}
+  .dashboard-route .mobile-dashboard-attendance{
+    display:block;
+    order:4;
+    padding:16px 0 0;
+    border-radius:16px;
+    box-shadow:none;
+  }
+  .dashboard-route .mobile-dashboard-attendance .attendance-heading{align-items:center;padding:0 16px 12px}
+  .dashboard-route .mobile-dashboard-attendance .section-heading-title{gap:9px}
+  .dashboard-route .mobile-dashboard-attendance .heading-icon{width:30px;height:30px}
+  .dashboard-route .mobile-dashboard-attendance .section-kicker{font-size:10px}
+  .dashboard-route .mobile-dashboard-attendance h2{font-size:15px}
+  .dashboard-route .mobile-dashboard-attendance .see-all-link{min-height:44px;gap:6px;padding:0 8px;font-size:12px}
+  .dashboard-route .mobile-dashboard-attendance .see-all-link svg{transform:rotate(-90deg)}
+  .mobile-dashboard-employee-list{padding:0 16px 12px}
+  .mobile-dashboard-employee{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #e7ebef}
+  .mobile-dashboard-employee .person-avatar{width:40px;height:40px;background:#dcfce7;color:#166534;font-size:12px}
+  .mobile-dashboard-person{display:grid;min-width:0;gap:3px}
+  .mobile-dashboard-person strong{overflow:hidden;color:#1e293b;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+  .mobile-dashboard-person small{overflow:hidden;color:#526071;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+  .mobile-dashboard-employee .attendance-badge{grid-column:3;grid-row:1;min-height:26px;padding:4px 8px;border-radius:99px;font-size:12px}
+  .mobile-dashboard-employee .attendance-badge i{width:6px;height:6px}
+  .mobile-dashboard-time{grid-column:3;grid-row:2;color:#1e293b;font-size:12px;text-align:right;white-space:nowrap}
+  .dashboard-route .mobile-dashboard-employee .badge-hadir{border-color:#bbf7d0;background:#dcfce7;color:#166534}
+  .dashboard-route .mobile-dashboard-employee .badge-terlambat{border-color:#fed7aa;background:#ffedd5;color:#9a3412}
+  .dashboard-route .mobile-dashboard-employee .badge-khusus{border-color:#bae6fd;background:#e0f2fe;color:#075985}
+  .dashboard-route .mobile-dashboard-employee .badge-alpha{border-color:#fecaca;background:#fee2e2;color:#991b1b}
+  .dashboard-route .mobile-dashboard-employee .badge-belum{border-color:#e2e8f0;background:#f1f5f9;color:#475569}
+  .dashboard-route .mobile-weekly-trend{display:block;order:5;padding:16px;border-radius:16px;box-shadow:none}
+  .dashboard-route .mobile-weekly-trend .trend-heading h3{font-size:15px}
+  .dashboard-route .mobile-weekly-trend .trend-heading p{color:#526071;font-size:12px}
+  .dashboard-route .mobile-weekly-trend .weekly-chart{height:auto;gap:0;margin-top:12px}
+  .dashboard-route .mobile-weekly-trend .weekly-y-axis{display:none}
+  .dashboard-route .mobile-weekly-trend .weekly-bars{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:none}
+  .dashboard-route .mobile-weekly-trend .weekly-day{grid-template-rows:16px 84px 18px;gap:4px}
+  .dashboard-route .mobile-weekly-trend .weekly-day>strong{color:#526071;font-size:11px}
+  .dashboard-route .mobile-weekly-trend .weekly-day>span:last-child{color:#526071;font-size:11px}
+  .dashboard-route .mobile-weekly-trend .weekly-bar-track{height:84px;align-items:flex-end;border-radius:5px;background:#f1f5f9}
+  .dashboard-route .mobile-weekly-trend .weekly-bar{width:100%;min-height:4px;border-radius:5px;background:#86d9a3;animation:none;transform:none}
+  .dashboard-route .mobile-weekly-trend .weekly-bar-current{background:#166534}
+  .dashboard-route .mobile-weekly-trend .weekly-bar-zero{height:4px!important;background:#e2e8f0}
+  .dashboard-route .monthly-card{
+    display:grid;
+    order:6;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px;
+    padding:16px;
+    border-radius:16px;
+    box-shadow:none;
+  }
+  .dashboard-route .monthly-card .section-heading{display:contents}
+  .dashboard-route .monthly-card .section-heading-title{min-width:0}
+  .dashboard-route .monthly-card .heading-icon{display:none}
+  .dashboard-route .monthly-card .section-kicker{display:none}
+  .dashboard-route .monthly-card .section-heading h2{font-size:15px}
+  .dashboard-route .monthly-card .unavailable-icon{display:none}
+  .dashboard-route .monthly-period{width:148px;height:40px;min-height:40px;margin:0;padding:0 8px;border-radius:10px}
+  .dashboard-route .monthly-period select{font-size:12px}
+  .dashboard-route .monthly-metrics{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .dashboard-route .monthly-metrics>p{display:grid;gap:6px;min-width:0;padding:10px;border:1px solid #e7ebef;border-radius:12px;background:#f1f5f9;font-size:12px}
+  .dashboard-route .monthly-metrics>p:first-child{background:#f0fdf4}
+  .dashboard-route .monthly-metrics>p:last-child{background:#fff7ed}
+  .dashboard-route .monthly-label{gap:6px;color:#526071}
+  .dashboard-route .monthly-dot{width:8px;height:8px}
+  .dashboard-route .monthly-metrics strong{font-size:20px}
+  .dashboard-route .monthly-progress{grid-column:1/-1;gap:8px;padding:12px;border-radius:12px;background:#f0fdf4}
+  .dashboard-route .monthly-progress-heading{color:#526071;font-size:13px}
+  .dashboard-route .monthly-progress-heading strong{font-size:20px}
+  .dashboard-route .monthly-progress-track{height:8px}
+  .dashboard-route .monthly-progress>small{color:#526071;font-size:12px;line-height:1.45}
+  .dashboard-route .location-card{display:none}
+  .dashboard-route .mobile-location-link{
+    display:flex;
+    order:7;
+    min-height:68px;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    border-radius:16px;
+    color:#1e293b;
+    text-decoration:none;
+    box-shadow:none;
+  }
+  .mobile-location-icon{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:12px;background:#dcfce7;color:#166534}
+  .mobile-location-copy{display:grid;min-width:0;flex:1;gap:3px}
+  .mobile-location-copy strong{font-size:14px}
+  .mobile-location-copy small{overflow:hidden;color:#526071;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+  .mobile-location-chevron{flex:none;color:#526071;transform:rotate(-90deg)}
 }
 

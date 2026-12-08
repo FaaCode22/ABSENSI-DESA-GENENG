@@ -27,6 +27,14 @@ function keteranganTerlambat(jamMasuk?: string) {
   return `Terlambat ${sisaMenit} menit`;
 }
 
+function statusTone(status: string) {
+  if (status === "Hadir") return "hadir";
+  if (status === "Terlambat") return "terlambat";
+  if (status === "Alpha") return "alpha";
+  if (status === "Belum Absen") return "belum";
+  return "khusus";
+}
+
 export default function Dashboard() {
   const [tanggal] = useState(tanggalHariIni);
   const [data, setData] = useState<DataDashboard>({ pegawai: [], absensi: [], ringkasan: null });
@@ -126,5 +134,43 @@ export default function Dashboard() {
     <div className="dashboard-grid"><div className="main-column"><section className="surface summary-card"><div className="section-heading"><div className="section-heading-title"><span className="heading-icon"><Icon name="layout" size={22} /></span><div><p className="section-kicker">HARI INI · {tanggal}</p><RevealText as="h2">Kehadiran hari ini</RevealText></div></div><span className="summary-total">{total} pegawai</span></div><div className="summary-body"><div className="donut-area"><div className="donut-chart" role="img" aria-label={`${hadirPersen}% pegawai sudah absen`} style={{ "--donut-present": `${total ? hadir / total * 100 : 0}%`, "--donut-late": `${total ? terlambat / total * 100 : 0}%` } as React.CSSProperties}><div className="donut-center"><strong>{hadirPersen}%</strong><span>sudah absen</span></div></div><div className="donut-legend"><p><i className="legend-dot legend-green"/><span>Hadir</span><strong>{hadir}</strong></p><p><i className="legend-dot legend-amber"/><span>Terlambat</span><strong>{terlambat}</strong></p><p><i className="legend-dot legend-blue"/><span>Dinas luar / izin</span><strong>{dinasLuar}</strong></p><p><i className="legend-dot legend-gray"/><span>Belum absen</span><strong>{belum}</strong></p><p className="legend-total"><span>Total pegawai</span><strong>{total}</strong></p></div></div><div className="trend-area weekly-trend"><div className="trend-heading"><div><h3>Tren Kehadiran 7 Hari Terakhir</h3><p>Persentase pegawai yang sudah absen per hari.</p></div></div><div className="weekly-chart" role="img" aria-label={`Tren kehadiran 7 hari: ${trenMingguan.map((hari) => `${hari.label} ${hari.persentase}%`).join(", ")}`}><div className="weekly-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div className="weekly-bars">{trenMingguan.map((hari) => <div className="weekly-day" key={hari.tanggal}><strong>{hari.persentase}%</strong><div className="weekly-bar-track"><span className="weekly-bar" style={{ height: `${hari.persentase}%` }}/></div><span>{hari.label}</span></div>)}</div></div></div></div></section>
     <section className="surface attendance-card dashboard-attendance"><div className="section-heading attendance-heading"><div className="section-heading-title"><span className="heading-icon"><Icon name="users" size={22} /></span><div><p className="section-kicker">DAFTAR HARIAN</p><h2>Kehadiran Pegawai</h2></div></div><Link className="see-all-link" href="/pegawai">Lihat Semua <Icon name="chevron-down" size={14} /></Link></div><div className="attendance-table-wrap"><table className="attendance-table dashboard-preview-table"><thead><tr><th scope="col">No.</th><th scope="col">Nama Pegawai</th><th scope="col">Jabatan</th><th scope="col">Status</th><th scope="col">Waktu Absensi</th><th scope="col">Keterangan</th></tr></thead><tbody>{barisPegawai.map((person, index) => { const catatan = catatanPegawai.get(person.id); const status = catatan?.status ?? "Belum Absen"; const nada = status === "Hadir" ? "hadir" : status === "Terlambat" ? "terlambat" : status === "Alpha" ? "alpha" : status === "Belum Absen" ? "belum" : "khusus"; return <tr key={person.id}><td className="row-number">{String(index + 1).padStart(2, "0")}</td><td><div className="table-person"><span className="person-avatar">{person.nama.split(/\s+/).slice(0, 2).map((bagian) => bagian[0]).join("").toUpperCase()}</span><span><strong>{person.nama}</strong><small>NIPD {person.nipd}</small></span></div></td><td className="job-title">{person.jabatan}<small>{person.kategori.startsWith("Kewilayahan") ? "Kewilayahan" : "Struktural"}</small></td><td><span className={`attendance-badge badge-${nada}`}><i/>{status}</span></td><td className="table-time">{catatan?.jamMasuk ? <><strong>{catatan.jamMasuk}</strong><small>WIB</small></> : <span className="time-empty">—</span>}</td><td className="table-note">{catatan?.keterangan || "—"}</td></tr>; })}</tbody></table>{!barisPegawai.length && <div className="empty-state"><strong>Belum ada data pegawai</strong><p>Daftar pegawai akan muncul setelah data tersedia.</p></div>}</div><footer className="table-footer"><span>Menampilkan {barisPegawai.length} dari {total} pegawai</span><span>{tanggal}</span></footer></section>
     </div><aside className="side-column"><section className="surface location-card"><div className="section-heading"><div className="section-heading-title"><span className="heading-icon"><Icon name="pin" size={22} /></span><div><p className="section-kicker">INFORMASI LOKASI</p><h2>Lokasi Absensi</h2></div></div></div><a className="location-map location-map-link" href="https://maps.app.goo.gl/oF1cKzhAxEkfkxBt9" target="_blank" rel="noreferrer" aria-label="Buka lokasi Balai Desa Geneng di Google Maps"><span className="map-road map-road-one"/><span className="map-road map-road-two"/><span className="map-block map-block-one"/><span className="map-block map-block-two"/><span className="map-block map-block-three"/><span className="map-pin"><Icon name="pin" size={20} /></span><span className="map-label">Balai Desa Geneng</span></a><div className="location-description"><strong>Balai Desa Geneng</strong><span>Lokasi kantor desa · Google Maps</span></div><a className="location-status location-status-link" href="https://maps.app.goo.gl/oF1cKzhAxEkfkxBt9" target="_blank" rel="noreferrer"><Icon name="trending-up" size={16} /><span>Buka petunjuk lokasi di Google Maps</span></a><p className="honesty-note">Tautan ini membuka lokasi pada Google Maps. Validasi GPS absensi belum tersedia.</p></section><section className="surface monthly-card"><div className="section-heading"><div className="section-heading-title"><span className="heading-icon"><Icon name="trending-up" size={22} /></span><div><p className="section-kicker">LAPORAN PERIODIK</p><h2>Rekap Bulan Ini</h2></div></div><span className="unavailable-icon" aria-hidden="true"><Icon name="clock" size={18} /></span></div><label className="monthly-period"><span className="visually-hidden">Pilih bulan laporan absensi</span><Icon name="calendar" size={16} /><select value={bulanDipilih} onChange={(event) => setBulanDipilih(event.target.value)}>{bulanOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><div className="monthly-metrics"><p><span className="monthly-label"><i className="monthly-dot dot-present"/>Hadir</span><strong>{hadirBulanan} hari</strong></p><p><span className="monthly-label"><i className="monthly-dot dot-absence"/>Tidak Hadir</span><strong>{tidakHadirBulanan} hari</strong></p><p><span className="monthly-label"><i className="monthly-dot dot-late"/>Terlambat</span><strong>{terlambatBulanan} hari</strong></p></div><div className="monthly-progress"><div className="monthly-progress-heading"><span>Tingkat Kehadiran</span><strong>{tingkatBulanan.toFixed(1)}%</strong></div><div className="monthly-progress-track" role="progressbar" aria-label="Tingkat kehadiran bulan terpilih" aria-valuemin={0} aria-valuemax={100} aria-valuenow={tingkatBulanan}><span style={{ width: `${tingkatBulanan}%` }}/></div><small>{totalKehadiranBulanan} catatan hadir atau terlambat dari {hariAktifBulanan * total} kemungkinan pada hari tercatat · {namaBulan}</small></div></section></aside></div>
+    <section className="surface mobile-dashboard-attendance">
+      <div className="section-heading attendance-heading">
+        <div className="section-heading-title">
+          <span className="heading-icon"><Icon name="users" size={22} /></span>
+          <div><p className="section-kicker">DAFTAR HARIAN</p><h2>Kehadiran Pegawai</h2></div>
+        </div>
+        <Link className="see-all-link" href="/pegawai">Lihat semua <Icon name="chevron-down" size={14} /></Link>
+      </div>
+      <div className="mobile-dashboard-employee-list">
+        {barisPegawai.map((person) => {
+          const catatan = catatanPegawai.get(person.id);
+          const status = catatan?.status ?? "Belum Absen";
+          return <article className="mobile-dashboard-employee" key={person.id}>
+            <span className="person-avatar">{person.nama.split(/\s+/).slice(0, 2).map((bagian) => bagian[0]).join("").toUpperCase()}</span>
+            <span className="mobile-dashboard-person"><strong>{person.nama}</strong><small>{person.jabatan}</small></span>
+            <span className={`attendance-badge badge-${statusTone(status)}`}><i/>{status}</span>
+            <strong className="mobile-dashboard-time">{catatan?.jamMasuk ? `${catatan.jamMasuk} WIB` : "—"}</strong>
+          </article>;
+        })}
+        {!barisPegawai.length && <div className="empty-state"><strong>Belum ada data pegawai</strong><p>Daftar pegawai akan muncul setelah data tersedia.</p></div>}
+      </div>
+    </section>
+    <section className="surface mobile-weekly-trend">
+      <div className="trend-heading"><div><h3>Tren Kehadiran 7 Hari Terakhir</h3><p>Persentase pegawai yang sudah absen per hari.</p></div></div>
+      <div className="weekly-chart" role="img" aria-label={`Tren kehadiran 7 hari: ${trenMingguan.map((hari) => `${hari.label} ${hari.persentase}%`).join(", ")}`}>
+        <div className="weekly-y-axis"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+        <div className="weekly-bars">{trenMingguan.map((hari, index) => <div className="weekly-day" key={hari.tanggal}>
+          <strong>{hari.persentase}%</strong>
+          <div className="weekly-bar-track"><span className={`weekly-bar${index === trenMingguan.length - 1 ? " weekly-bar-current" : ""}${hari.persentase === 0 ? " weekly-bar-zero" : ""}`} style={{ height: `${hari.persentase}%` }}/></div>
+          <span>{hari.label}</span>
+        </div>)}</div>
+      </div>
+    </section>
+    <a className="surface mobile-location-link" href="https://maps.app.goo.gl/oF1cKzhAxEkfkxBt9" target="_blank" rel="noreferrer">
+      <span className="mobile-location-icon"><Icon name="pin" size={20}/></span>
+      <span className="mobile-location-copy"><strong>Lokasi absensi</strong><small>Balai Desa Geneng · Buka di Google Maps</small></span>
+      <Icon className="mobile-location-chevron" name="chevron-down" size={18}/>
+    </a>
   </div>;
 }
