@@ -277,14 +277,16 @@ body{font-size:17px}
 /* Mobile canvas: 390px government dashboard layout. */
 @media(max-width:767px){
   body{background:#f4f7f8;color:#1e293b}
-  .mobile-brand-header{height:94px;padding:18px 16px 28px;background:#073e2c;border:0;color:#fff;box-shadow:none;align-items:flex-start}
-  .mobile-brand-header>img{width:40px;height:40px;padding:8px;border-radius:12px;background:#ffffff1f;filter:brightness(0) invert(1)}
-  .mobile-brand-header>span{gap:3px;margin-top:1px}.mobile-brand-header>span strong{color:#fff;font-size:15px}.mobile-brand-header>span small{color:#a7d7bf;font-size:11px}
+  .mobile-brand-header{height:94px;padding:18px 16px 28px;border:0;border-radius:22px 22px 0 0;background:#073e2c;color:#fff;box-shadow:none;align-items:flex-start}
+  .mobile-brand-header>.mobile-header-home{display:grid;width:40px;height:40px;flex:none;place-items:center;margin-top:0;border-radius:12px;background:#ffffff1f;color:#fff}
+  .mobile-brand-header>.mobile-header-copy{gap:3px;margin-top:1px}
+  .mobile-brand-header>span strong{color:#fff;font-size:15px}.mobile-brand-header>span small{color:#a7d7bf;font-size:11px}
   .mobile-brand-header:after{position:absolute;top:68px;left:16px;color:#a7d7bf;content:"Senin, 7 Desember 2026";font-size:12px}
   .logout-mobile{width:44px;height:44px;margin-top:-2px;padding:0;border:1px solid #ffffff42;border-radius:12px;background:#ffffff12;color:#fff;font-size:0}
   .logout-mobile:after{content:"↪";font-size:20px}
   .dashboard-main{padding-top:94px}.dashboard-content{padding:16px 16px calc(104px + env(safe-area-inset-bottom))}
-  .dashboard-home{gap:16px}.welcome-banner{min-height:0;margin:-16px -16px 0;padding:74px 16px 26px;border:0;border-radius:0;background:#073e2c;color:#fff}.welcome-photo{display:none}.welcome-avatar{display:none}.welcome-copy{max-width:100%}.welcome-kicker{color:#a7d7bf;font-size:10px}.welcome-copy>p{color:#dcefe3;font-size:14px}.welcome-copy h2{color:#fff;font-size:25px}.welcome-message{color:#bddbc8;font-size:12px}
+  .welcome-message{display:none}
+  .dashboard-home{gap:16px}.welcome-banner{min-height:0;margin:-16px -16px 0;padding:74px 16px 26px;border:0;border-radius:0;background:#073e2c;color:#fff}.welcome-photo{display:none}.welcome-avatar{display:none}.welcome-copy{max-width:100%}.welcome-kicker{color:#a7d7bf;font-size:10px}.welcome-copy>p{color:#dcefe3;font-size:14px}.welcome-copy h2{color:#fff;font-size:25px}
 .dashboard-home .stat-grid{margin-top:-36px;position:relative;z-index:2}.stat-card{border:1px solid #e7ebef;border-top:0;box-shadow:0 8px 20px #0f172a12;background:#fff;border-radius:16px}.stat-icon{background:#f0fdf4}.stat-value{color:#1e293b}
 .checkin-card,.summary-card,.dashboard-attendance,.location-card,.monthly-card{border-radius:16px;box-shadow:0 3px 12px #0f172a0a}
 .checkin-card{padding:16px}.checkin-submit{height:52px;border-radius:12px}.checkin-tabs{margin-top:12px;background:#f1f5f3;border:0;border-radius:10px;padding:3px}.checkin-tabs button{border:0;border-radius:8px}.checkin-tabs button.checkin-tab-active{background:#fff;box-shadow:0 1px 4px #0f172a14}
