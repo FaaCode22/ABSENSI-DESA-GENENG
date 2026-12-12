@@ -148,7 +148,7 @@ export class RepositoryAbsensi {
     return (data as BarisAbsensi[]).map(ubahJadiCatatan);
   }
 
-  async simpanAbsensi(catatan: CatatanAbsensi): Promise<CatatanAbsensi> {
+  async simpanAbsensi(catatan: CatatanAbsensi, oleh?: string): Promise<CatatanAbsensi> {
     const data = catatan.toJSON();
     const { error } = await this.supabase.from("absensi_harian").insert({
       id: data.id,
@@ -159,12 +159,13 @@ export class RepositoryAbsensi {
       jam_pulang: data.jamPulang ?? null,
       keterangan: data.keterangan,
       sumber: data.sumber ?? "manual",
+      dibuat_oleh: oleh ?? null,
     });
     if (error) throw pesanSupabase(error);
     return catatan;
   }
 
-  async perbaruiAbsensi(catatan: CatatanAbsensi): Promise<CatatanAbsensi> {
+  async perbaruiAbsensi(catatan: CatatanAbsensi, oleh?: string): Promise<CatatanAbsensi> {
     const data = catatan.toJSON();
     const { data: updated, error } = await this.supabase
       .from("absensi_harian")
@@ -173,6 +174,7 @@ export class RepositoryAbsensi {
         jam_masuk: data.jamMasuk ?? null,
         jam_pulang: data.jamPulang ?? null,
         keterangan: data.keterangan,
+        diubah_oleh: oleh ?? null,
       })
       .eq("id", data.id)
       .select("id")

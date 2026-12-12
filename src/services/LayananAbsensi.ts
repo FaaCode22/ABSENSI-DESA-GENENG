@@ -72,35 +72,35 @@ export class LayananAbsensi {
   }
 
   // Polimorfisme: evaluasi dipanggil pada PegawaiDesa tanpa memilih subclass di sini.
-  async catatMasuk(pegawaiId: string, tanggal: string, jamMasuk: string): Promise<CatatanAbsensi> {
+  async catatMasuk(pegawaiId: string, tanggal: string, jamMasuk: string, oleh?: string): Promise<CatatanAbsensi> {
     const [pegawai, hariIni] = await Promise.all([this.repository.ambilSemuaPegawai(), this.repository.ambilAbsensiByTanggal(tanggal)]);
     if (hariIni.some((catatan) => catatan.pegawaiId === pegawaiId)) throw new Error("Perangkat ini sudah memiliki catatan absensi untuk tanggal tersebut.");
     const perangkat = pegawai.find((entry) => entry.id === pegawaiId);
     if (!perangkat) throw new Error("Perangkat desa tidak ditemukan.");
     const catatan = new CatatanAbsensi({ id: this.repository.buatId(), pegawaiId, tanggal, status: perangkat.evaluasiJamMasuk(jamMasuk), jamMasuk, keterangan: "" });
-    return this.repository.simpanAbsensi(catatan);
+    return this.repository.simpanAbsensi(catatan, oleh);
   }
 
-  async catatStatusKhusus(pegawaiId: string, tanggal: string, status: StatusAbsensi, keterangan: string): Promise<CatatanAbsensi> {
+  async catatStatusKhusus(pegawaiId: string, tanggal: string, status: StatusAbsensi, keterangan: string, oleh?: string): Promise<CatatanAbsensi> {
     if (!STATUS_KHUSUS.includes(status)) throw new Error("Status khusus hanya dapat diisi dengan Dinas Luar, Izin, Sakit, atau Alpha.");
     if (!keterangan.trim()) throw new Error("Keterangan wajib diisi untuk status khusus.");
     if (!(await this.repository.ambilSemuaPegawai()).some((pegawai) => pegawai.id === pegawaiId)) throw new Error("Perangkat desa tidak ditemukan.");
     if ((await this.repository.ambilAbsensiByTanggal(tanggal)).some((entry) => entry.pegawaiId === pegawaiId)) throw new Error("Perangkat ini sudah memiliki catatan absensi untuk tanggal tersebut.");
-    return this.repository.simpanAbsensi(new CatatanAbsensi({ id: this.repository.buatId(), pegawaiId, tanggal, status, keterangan }));
+    return this.repository.simpanAbsensi(new CatatanAbsensi({ id: this.repository.buatId(), pegawaiId, tanggal, status, keterangan }), oleh);
   }
 
-  async catatPulang(catatanId: string, jamPulang: string): Promise<CatatanAbsensi> {
+  async catatPulang(catatanId: string, jamPulang: string, oleh?: string): Promise<CatatanAbsensi> {
     const catatan = (await this.repository.ambilRiwayatAbsensi()).find((entry) => entry.id === catatanId);
     if (!catatan) throw new Error("Catatan absensi tidak ditemukan.");
     catatan.catatKepulangan(jamPulang);
-    return this.repository.perbaruiAbsensi(catatan);
+    return this.repository.perbaruiAbsensi(catatan, oleh);
   }
 
-  async perbaruiStatusAbsensi(catatanId: string, status: StatusAbsensi, keterangan: string): Promise<CatatanAbsensi> {
+  async perbaruiStatusAbsensi(catatanId: string, status: StatusAbsensi, keterangan: string, oleh?: string): Promise<CatatanAbsensi> {
     const catatan = (await this.repository.ambilRiwayatAbsensi()).find((entry) => entry.id === catatanId);
     if (!catatan) throw new Error("Catatan absensi tidak ditemukan.");
     catatan.ubahStatus(status, keterangan);
-    return this.repository.perbaruiAbsensi(catatan);
+    return this.repository.perbaruiAbsensi(catatan, oleh);
   }
 
   async buatRingkasanHarian(tanggal: string) {

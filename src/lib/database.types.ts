@@ -1,4 +1,5 @@
 // Tipe hasil generate: npm run db:types (sumber: skema Supabase).
+// Dibuat ulang setelah migrasi Tahap 2 (profil, log_aktivitas, percobaan_login).
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
@@ -26,6 +27,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"log_aktivitas": {
+                  Row: {
+                    "aksi": string,"entitas": string | null,"entitas_id": string | null,"id": string,"ip": string | null,"nilai_baru": Json | null,"nilai_lama": Json | null,"peran": string | null,"user_agent": string | null,"user_id": string | null,"username": string | null,"waktu": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aksi": string,"entitas"?: string | null,"entitas_id"?: string | null,"id"?: string,"ip"?: string | null,"nilai_baru"?: Json | null,"nilai_lama"?: Json | null,"peran"?: string | null,"user_agent"?: string | null,"user_id"?: string | null,"username"?: string | null,"waktu"?: string
+                  }
+                  Update: {
+                    "aksi"?: string,"entitas"?: string | null,"entitas_id"?: string | null,"id"?: string,"ip"?: string | null,"nilai_baru"?: Json | null,"nilai_lama"?: Json | null,"peran"?: string | null,"user_agent"?: string | null,"user_id"?: string | null,"username"?: string | null,"waktu"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"pegawai_desa": {
                   Row: {
                     "aktif": boolean,"created_at": string,"dusun": string | null,"id": string,"jabatan": string,"nama": string,"nipd": string,"tanggal_berhenti": string | null,"tanggal_mulai": string | null,"updated_at": string
@@ -39,6 +54,40 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"percobaan_login": {
+                  Row: {
+                    "ip": string,"jumlah_gagal": number,"terkunci_sampai": string | null,"updated_at": string,"username": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ip": string,"jumlah_gagal"?: number,"terkunci_sampai"?: string | null,"updated_at"?: string,"username": string
+                  }
+                  Update: {
+                    "ip"?: string,"jumlah_gagal"?: number,"terkunci_sampai"?: string | null,"updated_at"?: string,"username"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profil": {
+                  Row: {
+                    "aktif": boolean,"created_at": string,"id": string,"nama": string,"pegawai_id": string | null,"peran": string,"updated_at": string,"username": string,"wajib_ganti_password": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aktif"?: boolean,"created_at"?: string,"id": string,"nama": string,"pegawai_id"?: string | null,"peran": string,"updated_at"?: string,"username": string,"wajib_ganti_password"?: boolean
+                  }
+                  Update: {
+                    "aktif"?: boolean,"created_at"?: string,"id"?: string,"nama"?: string,"pegawai_id"?: string | null,"peran"?: string,"updated_at"?: string,"username"?: string,"wajib_ganti_password"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profil_pegawai_id_fkey"
+      columns: ["pegawai_id"]
+isOneToOne: true
+      referencedRelation: "pegawai_desa"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
