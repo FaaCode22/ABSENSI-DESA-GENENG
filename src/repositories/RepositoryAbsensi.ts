@@ -1,11 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { buatPegawai, type JabatanDesa, type PegawaiDesa } from "@/domain/PegawaiDesa";
-import { CatatanAbsensi, type DataCatatanAbsensi } from "@/domain/CatatanAbsensi";
+import { CatatanAbsensi, type DataCatatanAbsensi, type SumberAbsensi } from "@/domain/CatatanAbsensi";
 
-interface BarisPegawai { id: string; nama: string; nipd: string; jabatan: JabatanDesa; aktif?: boolean }
-interface BarisAbsensi { id: string; pegawai_id: string; tanggal: string; status: DataCatatanAbsensi["status"]; jam_masuk: string | null; jam_pulang: string | null; keterangan: string }
+interface BarisPegawai { id: string; nama: string; nipd: string; jabatan: JabatanDesa; aktif?: boolean; dusun: string | null; tanggal_mulai: string | null; tanggal_berhenti: string | null }
+interface BarisAbsensi { id: string; pegawai_id: string; tanggal: string; status: DataCatatanAbsensi["status"]; jam_masuk: string | null; jam_pulang: string | null; keterangan: string; sumber: SumberAbsensi }
 export interface FilterRiwayat { tanggal?: string; dari?: string; sampai?: string; status?: string; pencarian?: string; pegawaiId?: string }
+
+// Kolom publik yang boleh dikirim ke klien. foto_path, lat, lng, dan kolom jejak
+// internal sengaja tidak pernah dipilih pada kueri baca.
+const KOLOM_PEGAWAI = "id,nama,nipd,jabatan,aktif,dusun,tanggal_mulai,tanggal_berhenti";
+const KOLOM_ABSENSI = "id,pegawai_id,tanggal,status,jam_masuk,jam_pulang,keterangan,sumber";
 
 const DAFTAR_JABATAN: JabatanDesa[] = [
   "Kepala Desa",
@@ -38,6 +43,7 @@ function ubahJadiCatatan(row: BarisAbsensi): CatatanAbsensi {
     jamMasuk: row.jam_masuk?.slice(0, 5) || undefined,
     jamPulang: row.jam_pulang?.slice(0, 5) || undefined,
     keterangan: row.keterangan,
+    sumber: row.sumber,
   });
 }
 
@@ -61,11 +67,11 @@ export class RepositoryAbsensi {
   async ambilSemuaPegawai(): Promise<PegawaiDesa[]> {
     const { data, error } = await this.supabase
       .from("pegawai_desa")
-      .select("id,nama,nipd,jabatan,aktif")
+      .select(KOLOM_PEGAWAI)
       .eq("aktif", true)
       .order("nama");
     if (error) throw pesanSupabase(error);
-    return (data as BarisPegawai[]).map((pegawai) => buatPegawai(pegawai));
+    return (data as BarisPegawai[]).map((pegawai) => buatPegawai({ ...pegawai, dusun: pegawai.dusun ?? undefined, tanggalMulai: pegawai.tanggal_mulai ?? undefined, tanggalBerhenti: pegawai.tanggal_berhenti ?? undefined }));
   }
 
   async tambahPegawai(input: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> {
@@ -84,14 +90,14 @@ export class RepositoryAbsensi {
   async perbaruiPegawai(id: string, input: { nama: string; nipd: string; jabatan: JabatanDesa }): Promise<PegawaiDesa> {
     const { data, error: cariError } = await this.supabase
       .from("pegawai_desa")
-      .select("id,nama,nipd,jabatan,aktif")
+      .select(KOLOM_PEGAWAI)
       .eq("id", id)
       .eq("aktif", true)
       .maybeSingle();
     if (cariError) throw pesanSupabase(cariError);
     if (!data) throw new Error("Pegawai tidak ditemukan.");
 
-    const pegawai = buatPegawai(data as BarisPegawai);
+    const pegawai = buatPegawai({ ...(data as BarisPegawai), dusun: (data as BarisPegawai).dusun ?? undefined, tanggalMulai: (data as BarisPegawai).tanggal_mulai ?? undefined, tanggalBerhenti: (data as BarisPegawai).tanggal_berhenti ?? undefined });
     pegawai.perbaruiProfil(input.nama, input.nipd, input.jabatan);
     const { error } = await this.supabase
       .from("pegawai_desa")
@@ -122,7 +128,7 @@ export class RepositoryAbsensi {
   async ambilAbsensiByTanggal(tanggal: string): Promise<CatatanAbsensi[]> {
     const { data, error } = await this.supabase
       .from("absensi_harian")
-      .select("id,pegawai_id,tanggal,status,jam_masuk,jam_pulang,keterangan")
+      .select(KOLOM_ABSENSI)
       .eq("tanggal", tanggal);
     if (error) throw pesanSupabase(error);
     return (data as BarisAbsensi[]).map(ubahJadiCatatan);
@@ -131,7 +137,7 @@ export class RepositoryAbsensi {
   async ambilRiwayatAbsensi(filter: FilterRiwayat = {}): Promise<CatatanAbsensi[]> {
     let query = this.supabase
       .from("absensi_harian")
-      .select("id,pegawai_id,tanggal,status,jam_masuk,jam_pulang,keterangan");
+      .select(KOLOM_ABSENSI);
     if (filter.tanggal) query = query.eq("tanggal", filter.tanggal);
     if (filter.dari) query = query.gte("tanggal", filter.dari);
     if (filter.sampai) query = query.lte("tanggal", filter.sampai);
@@ -152,6 +158,7 @@ export class RepositoryAbsensi {
       jam_masuk: data.jamMasuk ?? null,
       jam_pulang: data.jamPulang ?? null,
       keterangan: data.keterangan,
+      sumber: data.sumber ?? "manual",
     });
     if (error) throw pesanSupabase(error);
     return catatan;
@@ -177,14 +184,14 @@ export class RepositoryAbsensi {
 
   async pastikanSeedPegawai(): Promise<void> {
     const seed: BarisPegawai[] = [
-      { id: "pg-001", nama: "Siti Aminah", nipd: "3204011201800001", jabatan: "Sekretaris Desa" },
-      { id: "pg-002", nama: "Budi Santoso", nipd: "3204011502850002", jabatan: "Kaur Keuangan" },
-      { id: "pg-003", nama: "Rina Marlina", nipd: "3204014803900003", jabatan: "Kaur Perencanaan" },
-      { id: "pg-004", nama: "Agus Setiawan", nipd: "3204011001820004", jabatan: "Kasi Pemerintahan" },
-      { id: "pg-005", nama: "Dewi Lestari", nipd: "3204016104880005", jabatan: "Kasi Pelayanan" },
-      { id: "pg-006", nama: "Hendra Gunawan", nipd: "3204010501790006", jabatan: "Kepala Dusun (Kasun)" },
-      { id: "pg-007", nama: "Yusuf Maulana", nipd: "3204012202830007", jabatan: "Kepala Dusun (Kasun)" },
-      { id: "pg-008", nama: "Ratna Wulandari", nipd: "3204016804870008", jabatan: "Kepala Dusun (Kasun)" },
+      { id: "pg-001", nama: "Siti Aminah", nipd: "3204011201800001", jabatan: "Sekretaris Desa", dusun: null, tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-002", nama: "Budi Santoso", nipd: "3204011502850002", jabatan: "Kaur Keuangan", dusun: null, tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-003", nama: "Rina Marlina", nipd: "3204014803900003", jabatan: "Kaur Perencanaan", dusun: null, tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-004", nama: "Agus Setiawan", nipd: "3204011001820004", jabatan: "Kasi Pemerintahan", dusun: null, tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-005", nama: "Dewi Lestari", nipd: "3204016104880005", jabatan: "Kasi Pelayanan", dusun: null, tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-006", nama: "Hendra Gunawan", nipd: "3204010501790006", jabatan: "Kepala Dusun (Kasun)", dusun: "Dusun I", tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-007", nama: "Yusuf Maulana", nipd: "3204012202830007", jabatan: "Kepala Dusun (Kasun)", dusun: "Dusun II", tanggal_mulai: null, tanggal_berhenti: null },
+      { id: "pg-008", nama: "Ratna Wulandari", nipd: "3204016804870008", jabatan: "Kepala Dusun (Kasun)", dusun: "Dusun III", tanggal_mulai: null, tanggal_berhenti: null },
     ];
     const { count, error: countError } = await this.supabase.from("pegawai_desa").select("id", { count: "exact", head: true });
     if (countError) throw pesanSupabase(countError);
