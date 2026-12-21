@@ -1,4 +1,5 @@
 node_modules/
+.env
 .env*.local
 .next/
 .next-dev/
@@ -6,3 +7,11 @@ out/
 *.tsbuildinfo
 npm-debug.log*
 data/absensi.json
+
+# Backup data lokal (jangan di-commit)
+backup-tahap1/
+
+
+# SQL manual produksi
+supabase/manuel/
+

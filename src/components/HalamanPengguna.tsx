@@ -95,7 +95,7 @@ export default function HalamanPengguna() {
 
     {formTerbuka && <section className="surface" aria-labelledby="judul-form-pengguna"><div className="section-heading"><div><p className="section-kicker">AKUN BARU</p><h2 id="judul-form-pengguna">Tambah Pengguna</h2></div></div>
       <form className="pegawai-form" onSubmit={simpan}>
-        <label>Username<input required pattern="[a-z0-9._-]{3,30}" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="huruf kecil, angka, titik, garis" /></label>
+        <label>Username<input required pattern="[a-z0-9._\-]{3,30}" value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="huruf kecil, angka, titik, garis" /></label>
         <label>Nama lengkap<input required value={nama} onChange={(e) => setNama(e.target.value)} /></label>
         <label>Peran<select value={peran} onChange={(e) => setPeran(e.target.value as Peran)}>{(Object.keys(LABEL) as Peran[]).map((p) => <option key={p} value={p}>{LABEL[p]}</option>)}</select></label>
         {peran === "PEGAWAI" && <label>Pegawai terhubung<select required value={pegawaiId} onChange={(e) => setPegawaiId(e.target.value)}><option value="">Pilih pegawai</option>{pegawai.map((p) => <option key={p.id} value={p.id}>{p.nama} · {p.jabatan}</option>)}</select></label>}

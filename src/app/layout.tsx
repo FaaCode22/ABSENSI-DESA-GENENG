@@ -14,5 +14,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const sesi: PenggunaSesi | null = pengguna
     ? { userId: pengguna.userId, username: pengguna.username, nama: pengguna.nama, peran: pengguna.peran, pegawaiId: pengguna.pegawaiId, wajibGantiPassword: pengguna.wajibGantiPassword }
     : null;
-  return <html lang="id"><body><AppShell pengguna={sesi}>{children}</AppShell></body></html>;
+  return <html lang="id" data-scroll-behavior="smooth"><body><AppShell pengguna={sesi}>{children}</AppShell></body></html>;
 }

@@ -56,6 +56,6 @@ export async function POST(request: NextRequest) {
     pegawaiId: null, aktif: profil.aktif, wajibGantiPassword: profil.wajib_ganti_password,
   });
 
-  const tujuan = profil.wajib_ganti_password ? "/profil?wajib=1" : profil.peran === "PEGAWAI" ? "/profil" : "/";
+  const tujuan = profil.wajib_ganti_password ? "/profil?wajib=1" : profil.peran === "PEGAWAI" ? "/absen" : "/";
   return NextResponse.json({ ok: true, tujuan });
 }

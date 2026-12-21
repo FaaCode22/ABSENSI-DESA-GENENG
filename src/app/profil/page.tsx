@@ -1,4 +1,5 @@
 import FormGantiPassword from "@/components/FormGantiPassword";
+import FormNotifikasi from "@/components/FormNotifikasi";
 import { ambilPengguna, guardHalaman } from "@/lib/auth/pengguna";
 import { LABEL_PERAN } from "@/lib/auth/matriks";
 import { redirect } from "next/navigation";
@@ -18,8 +19,9 @@ export default async function ProfilPage() {
         <div><dt>Nama pengguna</dt><dd>{pengguna.username}</dd></div>
         <div><dt>Peran</dt><dd>{LABEL_PERAN[pengguna.peran]}</dd></div>
       </dl>
-      {pengguna.peran === "PEGAWAI" && <div className="notice" role="status">Fitur absen mandiri akan segera tersedia. Untuk saat ini Anda hanya dapat mengakses halaman profil.</div>}
+      {pengguna.peran === "PEGAWAI" && <div className="notice" role="status">Anda dapat melakukan absen mandiri di halaman <a href="/absen">Absen Saya</a>.</div>}
     </section>
     <FormGantiPassword wajib={wajib} />
+    {!wajib && <FormNotifikasi peran={pengguna.peran} />}
   </div>;
 }

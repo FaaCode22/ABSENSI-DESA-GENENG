@@ -18,6 +18,8 @@ export type IconName =
   | "logout"
   | "close"
   | "chevron-down"
+  | "layers"
+  | "bell"
   | "mobile-home-brand"
   | "mobile-logout"
   | "mobile-nav-home"
@@ -46,6 +48,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
   logout: <><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15" /><path d="M10 8 6 12l4 4" /><path d="M6 12h9" /></>,
   close: <><path d="m6 6 12 12" /><path d="m18 6-12 12" /></>,
   "chevron-down": <><path d="m6 9.5 6 6 6-6" /></>,
+  layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></>,
+  bell: <><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M13.7 20a2 2 0 0 1-3.4 0" /></>,
   "mobile-home-brand": <><path d="M4 21V9l8-5 8 5v12" /><path d="M9 21v-6h6v6" /><path d="M3 21h18" /></>,
   "mobile-logout": <><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="m10 17 5-5-5-5" /><path d="M15 12H4" /></>,
   "mobile-nav-home": <><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10" /></>,

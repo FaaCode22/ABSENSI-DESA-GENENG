@@ -26,7 +26,7 @@
 .sidebar{width:210px;padding:16px 15px 17px;background-color:#074b35;background-image:linear-gradient(180deg,#063e2edb 0%,#07553ad9 44%,#07533adf 100%),url('/images/garuda-bhineka-tunggal-eka.png');background-position:center,center bottom;background-size:cover,auto 58%;background-repeat:no-repeat}
 .sidebar:after{position:absolute;z-index:-1;right:-25px;bottom:-50px;left:-25px;height:45%;background:linear-gradient(0deg,#06442ef0 0%,#06442e00 100%);content:"";pointer-events:none}
 .sidebar-brand{flex-direction:column;align-items:center;gap:2px;padding:0;text-align:center}
-.sidebar-logo{width:55px;height:67px;object-fit:contain}
+.sidebar-logo{width:55px;height:auto;aspect-ratio:55/67;object-fit:contain}
 .brand-emblem{display:none}
 .brand-copy strong{font-size:16px}.brand-copy small{color:#e0eee5;font-size:10px}
 .sidebar-rule{margin:20px 3px 13px;background:#ffffff18}

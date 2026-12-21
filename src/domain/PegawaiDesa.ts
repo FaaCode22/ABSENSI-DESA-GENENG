@@ -75,7 +75,8 @@ export abstract class PegawaiDesa {
     if (data.tanggalBerhenti !== undefined) this._tanggalBerhenti = data.tanggalBerhenti || undefined;
   }
   // Polimorfisme: setiap turunan menentukan evaluasi jam masuknya sendiri.
-  abstract evaluasiJamMasuk(jamMasuk: string): "Hadir" | "Terlambat";
+  // Batas masuk berasal dari aturan jam kerja (jangan ada jam tetap di sini).
+  abstract evaluasiJamMasuk(jamMasuk: string, batasTerlambat: string): "Hadir" | "Terlambat";
   abstract getKategoriTugas(): string;
 
   protected nilaiKeterlambatan(jamMasuk: string, batas: string): "Hadir" | "Terlambat" {
@@ -98,9 +99,9 @@ export class PerangkatStruktural extends PegawaiDesa {
     super(id, nama, nipd, jabatan, data);
   }
 
-  // Implementasi polimorfik dengan batas masuk pukul 08.00.
-  evaluasiJamMasuk(jamMasuk: string): "Hadir" | "Terlambat" {
-    return this.nilaiKeterlambatan(jamMasuk, "08:00");
+  // Implementasi polimorfik; batas masuk diberikan oleh aturan jam kerja.
+  evaluasiJamMasuk(jamMasuk: string, batasTerlambat: string): "Hadir" | "Terlambat" {
+    return this.nilaiKeterlambatan(jamMasuk, batasTerlambat);
   }
 
   getKategoriTugas(): string { return "Struktural"; }
@@ -118,8 +119,8 @@ export class KepalaDusun extends PegawaiDesa {
     if (!this.dusun) throw new Error("Dusun wajib diisi untuk Kepala Dusun (Kasun).");
   }
 
-  evaluasiJamMasuk(jamMasuk: string): "Hadir" | "Terlambat" {
-    return this.nilaiKeterlambatan(jamMasuk, "08:00");
+  evaluasiJamMasuk(jamMasuk: string, batasTerlambat: string): "Hadir" | "Terlambat" {
+    return this.nilaiKeterlambatan(jamMasuk, batasTerlambat);
   }
 
   getKategoriTugas(): string { return "Kewilayahan"; }

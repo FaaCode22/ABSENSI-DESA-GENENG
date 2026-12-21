@@ -16,14 +16,23 @@ export type SumberDaya =
   | "halaman:pengguna"
   | "halaman:log"
   | "halaman:profil"
+  | "halaman:pengaturan"
+  | "halaman:absen"
+  | "halaman:kiosk"
+  | "halaman:layar-qr"
+  | "halaman:izin"
+  | "halaman:agenda"
   | "api:absensi:baca"
   | "api:absensi:tulis"
   | "api:pegawai:kelola"
   | "api:rekap:baca"
   | "api:pengguna:kelola"
-  | "api:log:baca";
+  | "api:log:baca"
+  | "api:pengaturan:baca"
+  | "api:pengaturan:kelola";
 
 // Matriks hak akses. PEGAWAI hanya /profil pada tahap ini.
+// Pengaturan: ADMIN mengelola semua; OPERATOR hanya hari libur; PIMPINAN hanya melihat.
 const HAK: Record<SumberDaya, readonly Peran[]> = {
   "halaman:dashboard": ["ADMIN", "OPERATOR", "PIMPINAN"],
   "halaman:rekap": ["ADMIN", "OPERATOR", "PIMPINAN"],
@@ -31,12 +40,22 @@ const HAK: Record<SumberDaya, readonly Peran[]> = {
   "halaman:pengguna": ["ADMIN"],
   "halaman:log": ["ADMIN"],
   "halaman:profil": ["ADMIN", "OPERATOR", "PIMPINAN", "PEGAWAI"],
+  "halaman:pengaturan": ["ADMIN", "OPERATOR", "PIMPINAN"],
+  // Absen mandiri: semua peran boleh membuka /absen, tetapi hanya bila profilnya terhubung
+  // ke pegawai_id. Kiosk/layar QR hanya staf.
+  "halaman:absen": ["ADMIN", "OPERATOR", "PIMPINAN", "PEGAWAI"],
+  "halaman:kiosk": ["ADMIN", "OPERATOR"],
+  "halaman:layar-qr": ["ADMIN", "OPERATOR"],
+  "halaman:izin": ["ADMIN", "OPERATOR", "PIMPINAN", "PEGAWAI"],
+  "halaman:agenda": ["ADMIN", "OPERATOR", "PIMPINAN"],
   "api:absensi:baca": ["ADMIN", "OPERATOR", "PIMPINAN"],
   "api:absensi:tulis": ["ADMIN", "OPERATOR"],
   "api:pegawai:kelola": ["ADMIN", "OPERATOR"],
   "api:rekap:baca": ["ADMIN", "OPERATOR", "PIMPINAN"],
   "api:pengguna:kelola": ["ADMIN"],
   "api:log:baca": ["ADMIN"],
+  "api:pengaturan:baca": ["ADMIN", "OPERATOR", "PIMPINAN"],
+  "api:pengaturan:kelola": ["ADMIN", "OPERATOR"],
 };
 
 export function peranBoleh(peran: Peran, sumber: SumberDaya): boolean {
